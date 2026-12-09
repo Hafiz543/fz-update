@@ -87,7 +87,7 @@ input.num:focus{outline:2px solid var(--pri)}
 <div class="stats" id="stats"></div>
 <div class="tabs"><button data-act="tab" data-t="c" id="tc">Pelanggan</button><button data-act="tab" data-t="f" id="tf">Keuangan</button><button data-act="tab" data-t="h" id="th">Riwayat</button></div>
 <div id="pc"><div class="bar"><input id="q" type="search" placeholder="Cari pelanggan…" autocomplete="off"><button class="ic" data-act="sort" id="vs" aria-label="Urutkan">⇅</button><button class="ic" data-act="viewT" id="vt"></button></div><div id="cl"></div></div>
-<div id="ph" hidden><div class="bar"><input id="hq" type="search" placeholder="Cari riwayat (nama, catatan, nominal)…" autocomplete="off"></div><div id="hl"></div></div>
+<div id="ph" hidden><div class="bar"><input id="hq" type="search" placeholder="Cari riwayat (nama, catatan, nominal)…" autocomplete="off"><button class="ic" data-act="clrAll" aria-label="Bersihkan riwayat lama">🧹</button></div><div id="hl"></div></div>
 <div id="pf" hidden style="margin-top:12px"><div class="seg"><button data-act="fsub" data-v="c" id="fsc">Catatan</button><button data-act="fsub" data-v="s" id="fss">Statistik</button></div>
 <div id="fc" style="margin-top:12px"></div>
 <div id="fs" hidden style="margin-top:12px"><div class="chips" style="margin:0 0 10px"><button class="chip" data-act="rng" data-v="m0">Bulan ini</button><button class="chip" data-act="rng" data-v="m1">Bulan lalu</button><button class="chip" data-act="rng" data-v="d7">7 hari</button><button class="chip" data-act="rng" data-v="d30">30 hari</button></div>
@@ -96,7 +96,7 @@ input.num:focus{outline:2px solid var(--pri)}
 <button class="fab" data-act="addCust" id="fab">+ Pelanggan</button>
 <div id="toast"></div><input type="file" id="imp" accept=".json,application/json" hidden>
 <script>
-const APP_V=17;
+const APP_V=20;
 const KEY='fzdm_v4',$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>(n<0?'-':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fmt=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -120,7 +120,7 @@ const tot=d=>d.principal+d.admin,paid=d=>d.pays.reduce((a,p)=>a+p.amt,0),rem=d=>
 const cust=id=>db.customers.find(c=>c.id===id),debt=id=>db.debts.find(d=>d.id===id),cD=id=>db.debts.filter(d=>d.cid===id),cR=id=>cD(id).reduce((a,d)=>a+rem(d),0);
 function fee(p){const t=db.settings.tiers;if(p<=0||!t.length)return 0;return(t.find(x=>p>=x.min&&p<=x.max)||t[t.length-1]).fee}
 const act_ts=c=>Math.max(c.ts||0,...cD(c.id).flatMap(d=>[d.ts,...d.pays.map(p=>p.ts)]));
-let tab='c',tt;
+let tab='c',tt,dsub='d';
 const SL={recent:['Aktivitas terakhir',['Terlama','Terbaru']],name:['Nama',['A–Z','Z–A']],debt:['Sisa hutang',['Terkecil','Terbesar']],open:['Transaksi belum lunas',['Tersedikit','Terbanyak']]};
 function sortHTML(){const S=db.settings.sort,L=SL[S.by]||SL.recent;
  return`<label style="margin-top:4px">Urutkan berdasarkan</label><div style="display:grid;gap:8px">${Object.keys(SL).map(k=>`<button class="btn ${S.by===k?'pri':''}" data-act="sortBy" data-v="${k}">${SL[k][0]}</button>`).join('')}</div>
@@ -172,17 +172,17 @@ function render(){
   $('#hl').innerHTML=f.slice(0,300).map(e=>`<div class="hr" role="button" data-act="hOpen" data-id="${e.did}"><div style="min-width:0"><b>${esc(e.c)}</b><br><small>${e.k} · ${fmt(e.ts)}${e.n?' · '+esc(e.n):''}</small></div><b class="${e.cls}">${e.s}${rp(e.a)}</b></div>`).join('')||`<p class="empty">${ev.length?'Tidak ditemukan.':'Belum ada riwayat.'}</p>`}}
 /* ===== detail ===== */
 function debtHTML(d){const r=rem(d),p=paid(d),st=r===0?['Lunas','ok']:p>0?['Sebagian','pt']:['Belum lunas',''];
- return`<div class="tx" data-tx="${d.id}"><div class="txh"><div><b>${rp(tot(d))}</b><br><small>Pokok ${rp(d.principal)} + Admin ${rp(d.admin)}</small></div><span class="bd ${st[1]}">${st[0]}</span></div>
+ return`<div class="tx" data-tx="${d.id}"><div class="txh"><div><b>${rp(tot(d))}</b><br><small>${rp(d.principal)}${d.admin?` + ${rp(d.admin)}`:''}</small></div><span class="bd ${st[1]}">${st[0]}</span></div>
 <div class="kv"><small>${fmt(d.ts)}${d.note?' · '+esc(d.note):''}</small><button class="lnk" style="padding:0 4px" data-act="cpTx" data-id="${d.id}">⧉ Salin</button></div><div class="kv"><span>Dibayar ${rp(p)}</span><span>Sisa <b class="${r?'bad':'good'}">${rp(r)}</b></span></div>
 <div class="a4">${r>0?`<button class="btn sm" data-act="pay" data-id="${d.id}">Bayar</button><button class="btn sm" data-act="lunas" data-id="${d.id}">Lunasi</button>`:'<span></span><span></span>'}<button class="btn sm" data-act="eDebt" data-id="${d.id}">Edit</button><button class="btn sm" style="color:var(--bad)" data-act="dDebt" data-id="${d.id}">Hapus</button></div></div>`}
 const payRow=(d,y)=>`<div class="pay"><span>${d.direct?'Pembayaran langsung':y.type==='lunas'?'Pelunasan':'Bayar'} ${rp(y.amt)}<small>${fmt(y.ts)}${y.note?' · '+esc(y.note):''}</small><small>Untuk hutang ${rp(tot(d))} · ${fmt(d.ts)}</small></span><button class="lnk" data-act="ePay" data-id="${d.id}" data-p="${y.id}">Edit</button><button class="lnk bad" data-act="dPay" data-id="${d.id}" data-p="${y.id}">Hapus</button></div>`;
-function detailHTML(id){const c=cust(id);if(!c)return'';const ds=cD(id).sort((a,b)=>dLast(b)-dLast(a)),r=cR(id),n=ds.filter(d=>rem(d)>0).length;
+function detailHTML(id){const c=cust(id);if(!c)return'';const ds=cD(id).sort((a,b)=>dLast(b)-dLast(a)),r=cR(id),n=ds.filter(d=>rem(d)>0).length,pc=ds.reduce((a,d)=>a+d.pays.length,0);
  return`<div class="hero"><small>Total sisa hutang</small><div class="big ${r?'bad':'good'}">${r?rp(r):'Lunas'}</div><small>${ds.length} transaksi · ${n} belum lunas</small>${c.phone?`<div><small>📞 ${esc(c.phone)}</small></div>`:''}
 <div class="chips" style="margin-top:8px"><button class="chip o" data-act="cpTotal" data-id="${id}">⧉ Salin total</button><button class="chip o" data-act="cpDetail" data-id="${id}">⧉ Salin rincian</button>${c.phone?`<button class="chip o" data-act="cpPhone" data-id="${id}">⧉ Salin no. HP</button>`:''}<button class="chip o" data-act="eCust" data-id="${id}" data-v="detail">✏️ Edit pelanggan</button></div></div>
 <div class="acts"><button class="btn pri" data-act="addDebt" data-id="${id}">+ Hutang</button></div>
 <div class="acts" style="margin-top:0"><button class="btn" data-act="payC" data-id="${id}">Bayar</button><button class="btn" data-act="payAll" data-id="${id}" ${r?'':'disabled'}>Lunasi Semua</button></div>
-<label style="margin-top:18px">Riwayat Hutang</label>${ds.map(debtHTML).join('')||'<p class="empty">Belum ada hutang.</p>'}
-<label style="margin-top:18px">Riwayat Pembayaran</label>${ds.some(d=>d.pays.length)?`<div class="tx py">${ds.flatMap(d=>d.pays.map(y=>({d,y}))).sort((a,b)=>b.y.ts-a.y.ts).map(x=>payRow(x.d,x.y)).join('')}</div>`:'<p class="empty">Belum ada pembayaran.</p>'}<button class="btn ghost" style="margin-top:16px" data-act="clrH" data-id="${id}">Bersihkan Riwayat Lunas</button><button class="btn ghost danger" data-act="delCust" data-id="${id}">Hapus Pelanggan</button>`}
+<div class="seg" style="margin-top:18px"><button class="${dsub==='d'?'on':''}" data-act="dsub" data-v="d">Hutang (${ds.length})</button><button class="${dsub==='p'?'on':''}" data-act="dsub" data-v="p">Pembayaran (${pc})</button></div>
+${dsub==='d'?ds.map(debtHTML).join('')||'<p class="empty">Belum ada hutang.</p>':ds.some(d=>d.pays.length)?`<div class="tx py">${ds.flatMap(d=>d.pays.map(y=>({d,y}))).sort((a,b)=>b.y.ts-a.y.ts).map(x=>payRow(x.d,x.y)).join('')}</div>`:'<p class="empty">Belum ada pembayaran.</p>'}<button class="btn ghost" style="margin-top:16px" data-act="clrH" data-id="${id}">Bersihkan Riwayat Lunas</button><button class="btn ghost danger" data-act="delCust" data-id="${id}">Hapus Pelanggan</button>`}
 /* ===== keuangan ===== */
 const MN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const p2=n=>String(n).padStart(2,'0'),dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())},mk=t=>dk(t).slice(0,7);
@@ -244,14 +244,15 @@ function finForm(t,id){const x=id&&db.fin.find(f=>f.id===id),T={keluar:'Pengelua
  const m=openM((x?'Edit ':'')+T,()=>`<label>Nominal</label><div class="row"><input id="f-amt" class="num" inputmode="none" placeholder="0" autocomplete="off" value="${x?x.amt.toLocaleString('id-ID'):''}"><button class="ic" data-act="clr" aria-label="Hapus nominal">✕</button></div>
 ${t==='keluar'?`<label>Kategori</label><input id="f-cat" maxlength="30" autocomplete="off" placeholder="Mis. Pulsa" value="${x?esc(x.cat||''):''}"><div class="chips">${['Pulsa','Transport','Operasional','Lainnya'].map(v=>`<button class="chip" data-act="cat" data-v="${v}">${v}</button>`).join('')}</div>`:''}
 <label>${t==='masuk'?'Keterangan':'Catatan'}</label><input id="f-note" maxlength="120" autocomplete="off" placeholder="Opsional" value="${x?esc(x.note||''):''}"><label>Tanggal &amp; waktu</label><input id="f-ts" type="datetime-local" value="${loc(x?x.ts:Date.now())}">
-${t==='keluar'?'<small style="display:block;margin-top:10px">Dibayar dari dana keuntungan (admin + pemasukan langsung) bulan itu lebih dulu, kekurangannya dari Kas.</small>':''}${t==='masuk'?'<small style="display:block;margin-top:10px">Seluruh nominal dihitung sebagai keuntungan.</small>':''}
 <div class="acts"><button class="btn pri" data-act="saveFin">Simpan</button></div>${x?`<button class="btn ghost danger" style="margin-top:0" data-act="dFin" data-id="${x.id}">Hapus</button>`:''}`);m.f={t:'fin',k:t,id:x?x.id:null}}
 const dLast=d=>Math.max(d.ts,...d.pays.map(p=>p.ts));
 function clrList(cid,mode,cut){return cD(cid).filter(d=>rem(d)===0&&(mode==='all'||dLast(d)<cut))}
+function clrListAll(cut){return db.debts.filter(d=>rem(d)===0&&dLast(d)<cut)}
 function archiveDebts(ds){const g=day=>db.arch[day]||(db.arch[day]={lend:0,pk:0,ad:0,nt:0,np:0});ds.forEach(d=>{if(!d.direct){const a=g(dk(d.ts));a.lend+=d.principal;a.nt++}splitPay(d).forEach(x=>{const b=g(dk(x.p.ts));b.pk+=x.pk;b.ad+=x.ad;b.np++})})}
-function clrForm(cid){const m=openM('Bersihkan Riwayat Lunas',()=>`<div class="sub">Hanya transaksi yang <b>sudah lunas</b>. Hasil keuangannya tetap tersimpan di Keuangan dan Statistik sebagai ringkasan per hari.</div><label>Yang dibersihkan</label>
+function clrForm(cid){const m=openM('Bersihkan Riwayat Lunas',()=>`<div class="sub">Hasil keuangannya tetap tersimpan sebagai ringkasan.</div><label>Yang dibersihkan</label>
 <div class="seg"><button data-act="cmode" data-v="all">Semua yang lunas</button><button data-act="cmode" data-v="old">Lebih lama dari tanggal</button></div>
 <div id="c-d" hidden><label>Sebelum tanggal</label><input id="f-cd" type="date" value="${dk(Date.now()-30*864e5)}"></div><div class="sum" id="f-sum"></div><button class="btn pri" data-act="doClr">Bersihkan</button>`);m.f={t:'clr',cid,mode:'all'};upd(m)}
+function clrAllForm(){const m=openM('Bersihkan Riwayat Lama',()=>`<div class="sub">Hanya riwayat <b>yang sudah lunas</b> dan terakhir aktif sebelum tanggal di bawah. Yang <b>belum lunas tidak dihapus</b>. Hasil keuangan tetap tersimpan sebagai ringkasan.</div><label>Hapus riwayat sebelum tanggal</label><input id="f-cd" type="date" value="${dk(Date.now()-30*864e5)}"><div class="sum" id="f-sum"></div><button class="btn pri" data-act="doClrAll">Bersihkan</button>`);m.f={t:'clra'};upd(m)}
 /* ===== forms ===== */
 function seg(f){return`<div class="seg"><button data-act="adm" data-v="1">Pakai Admin</button><button data-act="adm" data-v="0">Tanpa Admin</button><button data-act="adm" data-v="2">Potong Admin</button></div>`}
 function segSync(m){m.el.querySelectorAll('[data-act=ovm]').forEach(b=>b.classList.toggle('on',b.dataset.v===m.f.ov));m.el.querySelectorAll('[data-act=cmode]').forEach(b=>b.classList.toggle('on',b.dataset.v===m.f.mode));m.el.querySelectorAll('[data-act=lend]').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===m.f.lend));m.el.querySelectorAll('[data-act=tapon]').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===m.f.tapon));m.el.querySelectorAll('[data-act=adm]').forEach(b=>b.classList.toggle('on',b.dataset.v===String(m.f.adm)))}
@@ -260,9 +261,11 @@ function upd(m){segSync(m);kpSync();const f=m.f,s=m.el.querySelector('#f-sum');i
  else if(f.t==='pay'){const a=num(m.el.querySelector('#f-amt')),ov=f.pid?0:Math.max(0,a-f.mx),sp=splitOver(ov,undefined,f.ov);m.el.querySelector('#f-ovb').hidden=!ov;s.hidden=!ov;
   s.innerHTML=ov?`<div><span>Kelebihan → pembayaran langsung</span><span>${rp(ov)}</span></div><small>Pokok ${rp(sp.p)} → Kas · Keuntungan ${rp(sp.a)}</small>`:''}
  else if(f.t==='payc'){const a=num(m.el.querySelector('#f-amt')),T=f.T,al=alloc(f.cid,Math.min(a,T)),ov=Math.max(0,a-T);m.el.querySelector('#f-ovb').hidden=!ov;
-  s.innerHTML=(al.length?`<small>Dibagi ke transaksi terlama lebih dulu:</small>`+al.map(x=>`<div><span>${rp(tot(x.d))} · ${sd(x.d.ts)}</span><span>${rp(x.a)}${x.a===rem(x.d)?' ✓':''}</span></div>`).join(''):'')+(ov?`<div><span>Kelebihan → pembayaran langsung</span><span>${rp(ov)}</span></div><small>Pokok ${rp(splitOver(ov,undefined,f.ov).p)} → Kas · Keuntungan ${rp(splitOver(ov,undefined,f.ov).a)}</small>`:'')+`<div class="t"><span>Sisa hutang setelah bayar</span><span>${rp(Math.max(0,T-a))}</span></div>`}
+  s.innerHTML=(al.length?al.map(x=>`<div><span>${rp(tot(x.d))} · ${sd(x.d.ts)}</span><span>${rp(x.a)}${x.a===rem(x.d)?' ✓':''}</span></div>`).join(''):'')+(ov?`<div><span>Kelebihan → pembayaran langsung</span><span>${rp(ov)}</span></div><small>Pokok ${rp(splitOver(ov,undefined,f.ov).p)} → Kas · Keuntungan ${rp(splitOver(ov,undefined,f.ov).a)}</small>`:'')+`<div class="t"><span>Sisa hutang setelah bayar</span><span>${rp(Math.max(0,T-a))}</span></div>`}
  else if(f.t==='clr'){const cut=dayStart(m.el.querySelector('#f-cd').value);m.el.querySelector('#c-d').hidden=f.mode!=='old';
   const ds=clrList(f.cid,f.mode,cut);s.innerHTML=f.mode==='old'&&isNaN(cut)?'<small>Pilih tanggal.</small>':`<div><span>Transaksi lunas yang dibersihkan</span><span>${ds.length}</span></div><div class="t"><span>Total nominal</span><span>${rp(ds.reduce((a,x)=>a+tot(x),0))}</span></div>`}
+ else if(f.t==='clra'){const cut=dayStart(m.el.querySelector('#f-cd').value);
+  const ds=clrListAll(cut);s.innerHTML=isNaN(cut)?'<small>Pilih tanggal.</small>':`<div><span>Riwayat lunas yang dihapus</span><span>${ds.length}</span></div><div class="t"><span>Total nominal</span><span>${rp(ds.reduce((a,x)=>a+tot(x),0))}</span></div>`}
  else if(f.t==='edebt'){const d=debt(f.id),t=num(m.el.querySelector('#f-pri'))+num(m.el.querySelector('#f-adm'));s.innerHTML=`<div><span>Total baru</span><span>${rp(t)}</span></div><div><span>Sudah dibayar</span><span>${rp(paid(d))}</span></div><div class="t"><span>Sisa baru</span><span class="${t<paid(d)?'bad':''}">${rp(t-paid(d))}</span></div>`}}
 function debtForm(cid){const c=cust(cid);if(!c)return;
  const m=openM('Tambah Hutang',()=>`<div class="sub">Pelanggan: <b>${esc(c.name)}</b></div><label id="f-al">Nominal pokok</label>
@@ -279,14 +282,14 @@ function eDebtForm(id){const d=debt(id);if(!d)return;
 const OVB=`<div id="f-ovb" hidden><label>Kelebihan bayar dicatat sebagai</label><div class="seg"><button style="padding:10px 4px;font-size:13px" data-act="ovm" data-v="adm">Dengan admin</button><button style="padding:10px 4px;font-size:13px" data-act="ovm" data-v="noadm">Tanpa admin</button><button style="padding:10px 4px;font-size:13px" data-act="ovm" data-v="full">Full keuntungan</button></div></div>`;
 const ovDef=()=>db.settings.useAdmin?'adm':'noadm';
 function payForm(id,pid){const d=debt(id);if(!d)return;const y=pid&&d.pays.find(p=>p.id===pid),mx=rem(d)+(y?y.amt:0);
- const m=openM(y?'Edit Pembayaran':'Pembayaran',()=>`<div class="sub">${y?'Sisa yang bisa dibayar':'Sisa hutang'}: <b>${rp(mx)}</b>${y?'':'<br><small>Kelebihan bayar dicatat sebagai pembayaran langsung.</small>'}</div><label>Jumlah bayar</label>
+ const m=openM(y?'Edit Pembayaran':'Pembayaran',()=>`<div class="sub">${y?'Sisa yang bisa dibayar':'Sisa hutang'}: <b>${rp(mx)}</b></div><label>Jumlah bayar</label>
 <div class="row"><input id="f-amt" class="num" inputmode="none" placeholder="0" value="${y?y.amt.toLocaleString('id-ID'):''}"><button class="btn" style="width:auto" data-act="full" data-v="${mx}">Semua</button></div>
 <label>Tanggal &amp; waktu</label><input id="f-ts" type="datetime-local" value="${loc(y?y.ts:Date.now())}"><label>Catatan</label><input id="f-note" maxlength="120" value="${y?esc(y.note):''}" placeholder="Opsional">
 ${OVB}<div class="sum" id="f-sum" hidden></div><div class="acts"><button class="btn pri" data-act="savePay">Simpan</button></div>`);m.f={t:'pay',id,pid,mx,ov:ovDef()};upd(m)}
 const sd=t=>new Date(t).toLocaleDateString('id-ID',{day:'2-digit',month:'short'});
 function alloc(cid,amt){let left=amt;const o=[];cD(cid).filter(d=>rem(d)>0).sort((a,b)=>a.ts-b.ts).forEach(d=>{if(left<=0)return;const a=Math.min(rem(d),left);o.push({d,a});left-=a});return o}
 function payCForm(cid){const c=cust(cid),T=cR(cid);if(!c)return;
- const m=openM('Bayar Hutang',()=>`<div class="sub">Pelanggan: <b>${esc(c.name)}</b><br>Total sisa hutang: <b>${rp(T)}</b><br><small>Kelebihan bayar dicatat sebagai pembayaran langsung.</small></div><label>Jumlah bayar</label>
+ const m=openM('Bayar Hutang',()=>`<div class="sub">Pelanggan: <b>${esc(c.name)}</b><br>Total sisa hutang: <b>${rp(T)}</b></div><label>Jumlah bayar</label>
 <div class="row"><input id="f-amt" class="num" inputmode="none" placeholder="0" autocomplete="off"><button class="ic" data-act="clr" aria-label="Hapus nominal">✕</button></div>
 <div class="chips">${T>0?`<button class="chip" data-act="full" data-v="${Math.floor(T/2)}">Setengah</button><button class="chip" data-act="full" data-v="${T}">Semua</button>`:''}${db.settings.quick.map(v=>`<button class="chip" data-act="q" data-v="${v}">+${rp(v)}</button>`).join('')}</div>
 <label>Tanggal &amp; waktu</label><input id="f-ts" type="datetime-local" value="${loc(Date.now())}"><label>Catatan</label><input id="f-note" maxlength="120" placeholder="Opsional" autocomplete="off">
@@ -306,17 +309,16 @@ function openSettings(){const s=db.settings;
  const tr=(t)=>`<div class="tr"><span class="mn"></span><input class="num t-max" inputmode="none" value="${t.max.toLocaleString('id-ID')}" placeholder="Batas atas"><input class="num t-fee" inputmode="none" value="${t.fee.toLocaleString('id-ID')}" placeholder="Admin"><button class="x" data-act="rmt" aria-label="Hapus rentang">✕</button></div>`;
  const qr=v=>`<div class="tr" style="grid-template-columns:1fr auto"><input class="num q-v" inputmode="none" value="${v.toLocaleString('id-ID')}"><button class="x" data-act="rmq" aria-label="Hapus">✕</button></div>`;
  const m=openM('Pengaturan',()=>`<label>Default admin saat tambah hutang</label>${seg()}
-<label>Rentang admin (berdasarkan nominal pokok)</label><small>Awal rentang otomatis menyambung. Di atas rentang tertinggi memakai admin rentang terakhir.</small><div id="tiers" style="margin-top:8px">${s.tiers.map(tr).join('')}</div>
+<label>Rentang admin (berdasarkan nominal pokok)</label><div id="tiers" style="margin-top:8px">${s.tiers.map(tr).join('')}</div>
 <button class="btn" data-act="addT">+ Tambah rentang</button>
 <label>Tombol nominal cepat</label><div id="qs">${s.quick.map(qr).join('')}</div><button class="btn" data-act="addQ">+ Tambah nominal</button>
 <label style="margin-top:20px">Ketuk ikon pelanggan = tambah hutang cepat</label>
 <div class="seg"><button data-act="tapon" data-v="1">Aktif</button><button data-act="tapon" data-v="0">Nonaktif</button></div>
-<small style="display:block;margin:8px 0">Ketuk ikon berulang. Mulai ketukan ke-minimal, hutang bertambah sebesar kelipatan tiap ketukan.</small>
 <label>Kelipatan nominal (Rp)</label><input id="f-tstep" class="num" inputmode="none" value="${s.tap.step.toLocaleString('id-ID')}">
 <label>Mulai di ketukan ke- (2–10)</label><input id="f-tmin" class="num" inputmode="none" value="${s.tap.min}">
 <label>Jeda antar ketukan (detik, 1–5)</label><input id="f-tsec" class="num" inputmode="none" value="${s.tap.sec}">
 <label style="margin-top:20px">Hutang yang diberikan mengurangi Kas</label><div class="seg"><button data-act="lend" data-v="1">Ya</button><button data-act="lend" data-v="0">Tidak</button></div>
-<small style="display:block;margin-top:8px">Pilih Ya jika Kas Anda mencatat uang yang keluar sebagai hutang. Isi modal awal lewat Keuangan &gt; Setor.</small>
+<small style="display:block;margin-top:8px">Isi modal awal lewat Keuangan &gt; Setor.</small>
 <button class="btn pri" style="margin-top:16px" data-act="saveSet">Simpan Pengaturan</button>
 <label style="margin-top:24px">Backup data</label><div class="acts"><button class="btn" data-act="exp">Ekspor</button><button class="btn" data-act="impb">Impor / Pulihkan</button></div>
 <label style="margin-top:24px">Pembaruan aplikasi</label><small>Build ${APP_V}${window.Android&&Android.checkUpdate?'':' · pembaruan otomatis hanya tersedia di aplikasi Android'}</small>
@@ -334,7 +336,8 @@ function act(a,d,b){const t=topM();switch(a){
  case'addCust':{const m=openM('Tambah Pelanggan',()=>`<label>Nama pelanggan</label><input id="f-name" maxlength="40" autocomplete="off"><label>Nomor telepon (opsional)</label><input id="f-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="08xxxxxxxxxx"><div class="acts"><button class="btn pri" data-act="saveCust">Simpan</button></div>`);m.f={t:'c'};setTimeout(()=>m.el.querySelector('#f-name').focus(),250);break}
  case'saveCust':{const n=$m('#f-name').value.trim();if(!n)return toast('Nama wajib diisi');if(db.customers.some(c=>c.name.toLowerCase()===n.toLowerCase()))return toast('Nama sudah ada');
   db.customers.push({id:uid(),name:n,phone:(($m('#f-phone').value||'').replace(/[^\d+\-\s()]/g,'').trim()),ts:Date.now()});closeM();refresh();toast('Pelanggan ditambahkan');break}
- case'detail':{const c=cust(d.id);openM(c.name,()=>detailHTML(d.id));break}
+ case'detail':{const c=cust(d.id);dsub='d';openM(c.name,()=>detailHTML(d.id));break}
+ case'dsub':dsub=d.v;refresh();break;
 
  case'cpAll':copyTxt('Total sisa hutang semua pelanggan: '+rp(db.debts.reduce((a,x)=>a+rem(x),0)));break;
  case'cpPhone':{const c=cust(d.id);if(c&&c.phone)copyTxt(c.phone);break}
@@ -361,6 +364,12 @@ function act(a,d,b){const t=topM();switch(a){
   ask('Bersihkan riwayat?',`<b>${ds.length} transaksi lunas</b> (total ${rp(T)}) beserta rincian pembayarannya dihapus dari pelanggan ini. Hasil keuangannya tetap tersimpan sebagai ringkasan. Transaksi yang belum lunas tidak disentuh.`,'Bersihkan',()=>{
    const snap={a:JSON.stringify(db.arch),ds:JSON.parse(JSON.stringify(ds))};archiveDebts(ds);const ids=new Set(ds.map(x=>x.id));db.debts=db.debts.filter(x=>!ids.has(x.id));refresh();
    toast(ds.length+' transaksi dibersihkan',()=>{db.arch=JSON.parse(snap.a);db.debts.push(...snap.ds);refresh()})},1,0);break}
+ case'clrAll':clrAllForm();break;
+ case'doClrAll':{const cut=dayStart($m('#f-cd').value);if(isNaN(cut))return toast('Pilih tanggal');const ds=clrListAll(cut);if(!ds.length)return toast('Tidak ada riwayat lunas yang cocok');
+  const T=ds.reduce((a,x)=>a+tot(x),0);
+  ask('Bersihkan riwayat?',`<b>${ds.length} transaksi lunas</b> (total ${rp(T)}) sebelum tanggal yang dipilih akan dihapus. Transaksi yang belum lunas tidak disentuh.`,'Bersihkan',()=>{
+   const snap={a:JSON.stringify(db.arch),ds:JSON.parse(JSON.stringify(ds))};archiveDebts(ds);const ids=new Set(ds.map(x=>x.id));db.debts=db.debts.filter(x=>!ids.has(x.id));refresh();
+   toast(ds.length+' riwayat dibersihkan',()=>{db.arch=JSON.parse(snap.a);db.debts.push(...snap.ds);refresh()})},1,0);break}
  case'ovm':t.f.ov=d.v;upd(t);break;
  case'addDebt':debtForm(d.id);break;
  case'sort':db.settings.sort=db.settings.sort||{by:'recent',dir:'desc'};openM('Urutkan pelanggan',sortHTML);break;
@@ -374,7 +383,7 @@ function act(a,d,b){const t=topM();switch(a){
   if(a<=0)return toast('Isi jumlah pembayaran');if(isNaN(ts))return toast('Tanggal tidak valid');
   const note=$m('#f-note').value.trim(),ov=a-T;alloc(f.cid,Math.min(a,T)).forEach(x=>pay(x.d,x.a,note,ts,x.a===rem(x.d)?'lunas':'bayar'));if(ov>0)addDirect(f.cid,ov,ts,note,f.ov);closeM();refresh();toast(ov>0?'Tersimpan, pembayaran langsung '+rp(ov):'Pembayaran '+rp(a)+' tersimpan');break}
  case'hOpen':{const x=debt(d.id),c=x&&cust(x.cid);if(!c)break;openM('Buka transaksi?',()=>`<p class="msg">Buka transaksi <b>${rp(tot(x))}</b> milik <b>${esc(c.name)}</b>?</p><div class="acts"><button class="btn" data-act="close">Batal</button><button class="btn pri" data-act="hGo" data-id="${x.id}">Lanjut</button></div>`);break}
- case'hGo':{const x=debt(d.id),c=x&&cust(x.cid);if(!c)return closeM();t.render=()=>detailHTML(c.id);t.el.querySelector('.mh b').textContent=c.name;t.mb.innerHTML=t.render();
+ case'hGo':{const x=debt(d.id),c=x&&cust(x.cid);if(!c)return closeM();dsub='d';t.render=()=>detailHTML(c.id);t.el.querySelector('.mh b').textContent=c.name;t.mb.innerHTML=t.render();
   const el=t.mb.querySelector(`[data-tx="${x.id}"]`);if(el){el.scrollIntoView({block:'center'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2200)}break}
  case'cMenu':{const c=cust(d.id);if(!c)break;openM(c.name,()=>`<div class="sub" style="margin-bottom:12px">Pilih tindakan untuk pelanggan ini.</div><div class="acts" style="flex-direction:column"><button class="btn" data-act="eCust" data-id="${c.id}">Edit pelanggan (nama &amp; no. HP)</button><button class="btn dng" data-act="delCust" data-id="${c.id}">Hapus pelanggan</button></div>`);break}
  case'eCust':{const c=cust(d.id);const m=openM('Edit Pelanggan',()=>`<label>Nama pelanggan</label><input id="f-name" maxlength="40" autocomplete="off" value="${esc(c.name)}"><label>Nomor telepon (opsional)</label><input id="f-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="08xxxxxxxxxx" value="${esc(c.phone||'')}"><div class="acts"><button class="btn pri" data-act="saveEC">Simpan</button></div>`);m.f={t:'ec',id:c.id,from:d.v||'menu'};break}
