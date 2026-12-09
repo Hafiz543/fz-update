@@ -96,7 +96,7 @@ input.num:focus{outline:2px solid var(--pri)}
 <button class="fab" data-act="addCust" id="fab">+ Pelanggan</button>
 <div id="toast"></div><input type="file" id="imp" accept=".json,application/json" hidden>
 <script>
-const APP_V=20;
+const APP_V=21;
 const KEY='fzdm_v4',$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>(n<0?'-':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fmt=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -144,10 +144,11 @@ function dragClose(m){const el=m.el,sh=el.querySelector('.sh');let ly=0,y0=0,dra
 function openM(title,render){kpHide(1);const el=document.createElement('div');el.className='ov';
  el.innerHTML=`<div class="sh"><div class="mh"><b>${esc(title)}</b><button class="x" data-act="close" aria-label="Tutup">✕</button></div><div class="mb"></div></div>`;
  el.addEventListener('click',e=>{if(e.target===el&&Date.now()>lpUntil)closeM()});document.body.appendChild(el);
- const m={el,render,mb:el.querySelector('.mb')};dragClose(m);stack.push(m);history.pushState({m:stack.length},'');m.mb.innerHTML=render();
+ const m={el,render,mb:el.querySelector('.mb')};dragClose(m);stack.push(m);try{history.pushState({m:stack.length},'')}catch(e){}m.mb.innerHTML=render();
  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));setTimeout(()=>{const a=m.el.querySelector('#f-amt');if(a&&!a.value&&topM()===m)kpShow(a)},280);return m}
-const closeM=()=>{if(stack.length){IC=1;history.back()}};
-addEventListener('popstate',()=>{const n=(history.state&&history.state.m)||0;if(KP.inp&&!IC&&stack.length>n){kpHide(1);history.pushState({m:stack.length},'');return}IC=0;while(stack.length>n){const m=stack.pop();m.el.classList.remove('on');setTimeout(()=>m.el.remove(),200)}});
+function popTop(){const m=stack.pop();if(!m)return false;if(KP.inp&&m.el.contains(KP.inp))kpHide(1);m.el.classList.remove('on');setTimeout(()=>m.el.remove(),200);return true}
+const closeM=()=>{if(popTop()){try{history.back()}catch(e){}}};
+addEventListener('popstate',()=>{const n=(history.state&&history.state.m)||0;if(KP.inp&&stack.length>n){kpHide(1);try{history.forward()}catch(e){}return}while(stack.length>n)popTop()});
 function ask(title,msg,ok,cb,extra,danger){const m=openM(title,()=>`<p class="msg">${msg}</p><div class="acts"><button class="btn" data-act="close">Batal</button><button class="btn ${danger?'dng':'pri'}" data-act="yes">${ok}</button></div>`);m.cb=cb;m.extra=extra||0}
 function refresh(){save();render();stack.forEach(m=>{if(m.render)m.mb.innerHTML=m.render()})}
 /* ===== main render ===== */
@@ -391,7 +392,7 @@ function act(a,d,b){const t=topM();switch(a){
   if(db.customers.some(x=>x.id!==c.id&&x.name.toLowerCase()===n.toLowerCase()))return toast('Nama sudah ada');
   c.name=n;c.phone=(($m('#f-phone').value||'').replace(/[^\d+\-\s()]/g,'').trim());
   if(t.f.from==='detail'){const dm=stack[stack.length-2];if(dm)dm.el.querySelector('.mh b').textContent=n;refresh();closeM()}
-  else{refresh();history.go(-2)}
+  else{refresh();popTop();popTop();try{history.go(-2)}catch(e){}}
   toast('Data pelanggan diperbarui');break}
  case'q':{const i=$m('#f-amt');i.value=(num(i)+ +d.v).toLocaleString('id-ID');upd(t);break}
  case'clr':{const i=$m('#f-amt');i.value='';i.focus();upd(t);break}
@@ -417,7 +418,7 @@ function act(a,d,b){const t=topM();switch(a){
  case'payAll':{const c=cust(d.id),ds=cD(d.id).filter(x=>rem(x)>0),T=ds.reduce((a,x)=>a+rem(x),0);if(!T)return;
   ask('Lunasi semua?',`Pelanggan: <b>${esc(c.name)}</b><br>${ds.length} transaksi belum lunas<br>Total pembayaran: <b>${rp(T)}</b><br><small>Hanya transaksi milik pelanggan ini. Transaksi yang sudah lunas tidak diubah.</small>`,'Lunasi Semua',()=>{const now=Date.now();cD(d.id).forEach(x=>{const r=rem(x);if(r>0)pay(x,r,'Pelunasan semua',now,'lunas')});refresh();toast('Semua hutang '+c.name+' lunas')});break}
  case'delCust':{const c=cust(d.id),n=cD(d.id).length;openM('Hapus pelanggan?',()=>`<p class="msg"><b>${esc(c.name)}</b> beserta <b>${n} transaksi</b> dan seluruh riwayat pembayarannya akan terhapus permanen. Tindakan ini tidak bisa dibatalkan.<br><br>Catatan keuangannya (kas, admin) mau disimpan sebagai ringkasan?</p><div class="acts" style="flex-direction:column"><button class="btn dng" data-act="delC" data-id="${d.id}" data-v="1">Hapus, simpan ringkasan keuangan</button><button class="btn" style="color:var(--bad)" data-act="delC" data-id="${d.id}" data-v="0">Hapus semuanya (tanpa ringkasan)</button><button class="btn" data-act="close">Batal</button></div>`);break}
- case'delC':{if(d.v==='1')archiveDebts(cD(d.id));db.debts=db.debts.filter(x=>x.cid!==d.id);db.customers=db.customers.filter(x=>x.id!==d.id);refresh();history.go(-2);break}
+ case'delC':{if(d.v==='1')archiveDebts(cD(d.id));db.debts=db.debts.filter(x=>x.cid!==d.id);db.customers=db.customers.filter(x=>x.id!==d.id);refresh();popTop();popTop();try{history.go(-2)}catch(e){}break}
  case'addT':{const el=document.createElement('div');el.innerHTML=t.tr({max:0,fee:0});const l=t.el.querySelector('#tiers');const prev=l.lastElementChild?num(l.lastElementChild.querySelector('.t-max')):0;
   el.firstChild.querySelector('.t-max').value=(prev+10000).toLocaleString('id-ID');l.appendChild(el.firstChild);fixT(t);break}
  case'rmt':b.parentElement.remove();fixT(t);break;
@@ -436,7 +437,7 @@ function act(a,d,b){const t=topM();switch(a){
  case'chkUpd':{const u=$m('#f-upd').value.trim();if(!/^https:\/\//i.test(u))return toast('Alamat harus diawali https://');db.settings.updateUrl=u;save();$m('#upd-st').textContent='Memeriksa…';Android.checkUpdate(u,APP_V);break}
  case'reload':Android.reload();break;
  case'impb':$('#imp').click();break;
- case'yes':{const cb=t.cb,ex=t.extra||0;cb();history.go(-(1+ex));break}
+ case'yes':{const cb=t.cb,ex=t.extra||0;cb();for(let i=0;i<1+ex;i++)popTop();try{history.go(-(1+ex))}catch(e){}break}
 }}
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 document.addEventListener('click',e=>{if(Date.now()<lpUntil){e.preventDefault();return}const b=e.target.closest('[data-act]');if(b)act(b.dataset.act,b.dataset,b)});
@@ -462,9 +463,10 @@ $('#imp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value
  r.onerror=()=>toast('Gagal membaca file');r.readAsText(f)});
 window.onUpd=(st,msg)=>{const el=stack.length&&topM().el.querySelector('#upd-st');if(el)el.textContent=msg;
  if(st==='ready')openM('Pembaruan siap',()=>`<p class="msg">${esc(msg)}. Muat ulang sekarang untuk memakai versi baru? Data Anda tidak berubah.</p><div class="acts"><button class="btn" data-act="close">Nanti</button><button class="btn pri" data-act="reload">Muat Ulang</button></div>`);else toast(msg)};
+try{history.replaceState({m:0},'')}catch(e){}
 render();window.__ok=true;
 /* ===== keypad nominal ===== */
-var KP={el:null,inp:null,nc:0},IC=0;
+var KP={el:null,inp:null,nc:0};
 function kpBuild(){const k=document.createElement('div');k.id='kp';
  k.innerHTML='<button class="kc" data-k="hide" aria-label="Tutup keypad"><svg width="26" height="14" viewBox="0 0 26 14"><path d="M3 2l10 10L23 2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="kg">'+['1','2','3','4','5','6','7','8','9','0','000','⌫'].map(x=>'<button data-k="'+x+'">'+x+'</button>').join('')+'</div><button class="kok" data-k="ok"></button>';
  document.body.appendChild(k);KP.el=k;
