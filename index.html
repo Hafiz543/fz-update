@@ -249,13 +249,24 @@ body.search-noanim #cl *,body.search-noanim #hl *{transition:none!important;anim
 .setsave{position:sticky;bottom:-2px;z-index:3;padding:10px 0 2px;background:linear-gradient(180deg,transparent,#08101f 28%)}
 .backupgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.backupgrid button{min-height:58px;border-radius:16px;background:#14213a;border:1px solid #2a4068;font-weight:800}
 .buildbadge{display:inline-flex;align-items:center;gap:7px;background:#1b3158;border:1px solid #35598e;border-radius:99px;padding:6px 10px;font-weight:800;color:#bcd6ff}
+
+/* Pilihan admin ringkas dan selalu terlihat di keypad tambah hutang */
+.admgrid button{min-height:52px;text-align:center;padding:8px 6px}.admgrid button b{font-size:13.5px}
+#kp .kadmin{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#0a1428;border:1px solid #263d66;border-radius:15px;padding:4px;margin:2px 0 8px}
+#kp .kadmin[hidden]{display:none}
+#kp .kadmin button{min-height:42px;border-radius:11px;color:var(--mute);font-weight:750;font-size:13.5px}
+#kp .kadmin button.on{background:#1b3158;color:var(--ink);box-shadow:inset 0 0 0 1px #35598e}
+
+/* Penjelasan ringkas: sisakan label dan informasi penting saja */
+.sethead{align-items:center;margin-bottom:12px}.menulist button{min-height:58px}.pagehead b{font-size:21px}
+.amtmode{grid-template-columns:1fr 1fr}.ctx{align-items:center}
 </style></head><body>
 <div class="w">
-<header><div class="brand"><div class="mark">FZ</div><div><h1>Debt Manager</h1><p>Catatan hutang pelanggan · Offline</p></div></div><button class="ic" data-act="mainMenu" aria-label="Menu">☰</button></header>
+<header><div class="brand"><div class="mark">FZ</div><div><h1>Debt Manager</h1></div></div><button class="ic" data-act="mainMenu" aria-label="Menu">☰</button></header>
 <div class="stats" id="stats"></div>
 <div id="pc"><div class="toolbar"><div class="bar"><div class="searchwrap"><input id="q" type="search" placeholder="Cari pelanggan…" autocomplete="off"><button class="searchclear" data-act="clearSearch" data-target="q" aria-label="Bersihkan pencarian pelanggan" hidden>×</button></div><button class="ic ftoggle" data-act="toggleCustFilter" id="ftoggle">Filter</button><button class="ic" data-act="sort" id="vs" aria-label="Urutkan">⇅</button></div><div class="cfilter" id="cfilter"></div></div><div id="cl"></div></div>
-<div id="ph" hidden><div class="pagehead"><button class="back" data-act="tab" data-t="c" aria-label="Kembali ke pelanggan">‹</button><div><b>Riwayat</b><small>Semua hutang dan pembayaran</small></div></div><div class="bar"><div class="searchwrap"><input id="hq" type="search" placeholder="Cari riwayat (nama, catatan, nominal)…" autocomplete="off"><button class="searchclear" data-act="clearSearch" data-target="hq" aria-label="Bersihkan pencarian riwayat" hidden>×</button></div><button class="ic" data-act="clrAll" aria-label="Bersihkan riwayat lama">🧹</button></div><div id="hl"></div></div>
-<div id="pf" hidden><div class="pagehead"><button class="back" data-act="tab" data-t="c" aria-label="Kembali ke pelanggan">‹</button><div><b>Keuangan</b><small>Kas, keuntungan, dan statistik</small></div></div><div class="seg"><button data-act="fsub" data-v="c" id="fsc">Catatan</button><button data-act="fsub" data-v="s" id="fss">Statistik</button></div>
+<div id="ph" hidden><div class="pagehead"><button class="back" data-act="tab" data-t="c" aria-label="Kembali ke pelanggan">‹</button><div><b>Riwayat</b></div></div><div class="bar"><div class="searchwrap"><input id="hq" type="search" placeholder="Cari riwayat (nama, catatan, nominal)…" autocomplete="off"><button class="searchclear" data-act="clearSearch" data-target="hq" aria-label="Bersihkan pencarian riwayat" hidden>×</button></div><button class="ic" data-act="clrAll" aria-label="Bersihkan riwayat lama">🧹</button></div><div id="hl"></div></div>
+<div id="pf" hidden><div class="pagehead"><button class="back" data-act="tab" data-t="c" aria-label="Kembali ke pelanggan">‹</button><div><b>Keuangan</b></div></div><div class="seg"><button data-act="fsub" data-v="c" id="fsc">Catatan</button><button data-act="fsub" data-v="s" id="fss">Statistik</button></div>
 <div id="fc" style="margin-top:12px"></div>
 <div id="fs" hidden style="margin-top:12px"><div class="chips" style="margin:0 0 10px"><button class="chip" data-act="rng" data-v="m0">Bulan ini</button><button class="chip" data-act="rng" data-v="m1">Bulan lalu</button><button class="chip" data-act="rng" data-v="d7">7 hari</button><button class="chip" data-act="rng" data-v="d30">30 hari</button></div>
 <div class="row"><div style="flex:1"><small>Mulai</small><input type="date" id="sa"></div><div style="flex:1"><small>Berakhir</small><input type="date" id="sb"></div></div><div id="fsr" style="margin-top:12px"></div></div></div>
@@ -263,7 +274,7 @@ body.search-noanim #cl *,body.search-noanim #hl *{transition:none!important;anim
 <button class="fab" data-act="addCust" id="fab">+ Pelanggan</button>
 <div id="toast"></div><input type="file" id="imp" accept=".json,application/json" hidden>
 <script>
-const APP_V=27;
+const APP_V=28;
 const KEY='fzdm_v4',$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>(n<0?'-':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fmt=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -408,7 +419,7 @@ function detailHTML(id){const c=cust(id);if(!c)return'';
  const debtList=ds.length?`<div class="txlist">${groupedHTML(ds.slice(0,dlimit),debtRow)}</div>${ds.length>dlimit?`<button class="morebtn" data-act="moreDebt">Tampilkan lagi · ${ds.length-dlimit} tersisa</button>`:''}`:'<p class="empty">Tidak ada transaksi pada filter ini.</p>';
  const payList=pays.length?`<div class="txlist">${groupedHTML(pays.slice(0,plimit),payRow)}</div>${pays.length>plimit?`<button class="morebtn" data-act="morePay">Tampilkan lagi · ${pays.length-plimit} tersisa</button>`:''}`:'<p class="empty">Belum ada pembayaran.</p>';
  return`<div class="hero"><small>Total sisa hutang</small><div class="big ${r?'bad':'good'}">${r?rp(r):'Lunas'}</div><small>${all.length} transaksi · ${open.length} belum lunas${c.phone?' · '+esc(c.phone):''}</small>
- <div class="dprogress"><i style="width:${pct}%"></i></div><small>${pct}% dari total hutang sudah terbayar</small><div class="dstats"><div><small>Transaksi</small><b>${all.length}</b></div><div><small>Belum lunas</small><b>${open.length}</b></div><div><small>Sudah dibayar</small><b>${rp(paidAll)}</b></div></div><div class="chips"><button class="chip o" data-act="cpTotal" data-id="${esc(id)}">⧉ Salin total</button><button class="chip o" data-act="cpDetail" data-id="${esc(id)}">⧉ Salin rincian</button>${c.phone?`<button class="chip o" data-act="cpPhone" data-id="${esc(id)}">⧉ Salin no. HP</button>`:''}<button class="chip o" data-act="eCust" data-id="${esc(id)}" data-v="detail">✏️ Edit pelanggan</button></div></div>
+ <div class="dprogress"><i style="width:${pct}%"></i></div><div class="dstats"><div><small>Transaksi</small><b>${all.length}</b></div><div><small>Belum lunas</small><b>${open.length}</b></div><div><small>Sudah dibayar</small><b>${rp(paidAll)}</b></div></div><div class="chips"><button class="chip o" data-act="cpTotal" data-id="${esc(id)}">⧉ Salin total</button><button class="chip o" data-act="cpDetail" data-id="${esc(id)}">⧉ Salin rincian</button>${c.phone?`<button class="chip o" data-act="cpPhone" data-id="${esc(id)}">⧉ Salin no. HP</button>`:''}<button class="chip o" data-act="eCust" data-id="${esc(id)}" data-v="detail">✏️ Edit pelanggan</button></div></div>
  <button class="btn pri debtbig" data-act="addDebt" data-id="${esc(id)}">+ Hutang</button>
  <div class="acts" style="margin:8px 0 12px"><button class="btn paybig" data-act="payC" data-id="${esc(id)}">Bayar</button><button class="btn paybig" data-act="payAll" data-id="${esc(id)}" ${r?'':'disabled'}>Lunasi Semua</button></div>
  <div class="dseg"><div class="seg"><button class="${dsub==='d'?'on':''}" data-act="dsub" data-v="d">Hutang (${all.length})</button><button class="${dsub==='p'?'on':''}" data-act="dsub" data-v="p">Pembayaran (${pays.length})</button></div>
@@ -529,15 +540,15 @@ function upd(m){segSync(m);kpSync();const f=m.f,s=m.el.querySelector('#f-sum');i
   const ds=clrListAll(cut);s.innerHTML=isNaN(cut)?'<small>Pilih tanggal.</small>':`<div><span>Riwayat lunas yang dihapus</span><span>${ds.length}</span></div><div class="t"><span>Total nominal</span><span>${rp(ds.reduce((a,x)=>a+tot(x),0))}</span></div>`}
  else if(f.t==='edebt'){const d=debt(f.id),t=num(m.el.querySelector('#f-pri'))+num(m.el.querySelector('#f-adm'));s.innerHTML=`<div><span>Total baru</span><span>${rp(t)}</span></div><div><span>Sudah dibayar</span><span>${rp(paid(d))}</span></div><div class="t"><span>Sisa baru</span><span class="${t<paid(d)?'bad':''}">${rp(t-paid(d))}</span></div>`}}
 function formCtx(cid,label,value,sub){const c=cust(cid);if(!c)return'';
- return`<div class="ctx"><div class="av" style="${avStyle(c.name)}">${esc(avIni(c.name))}</div><div class="ctxmain"><div class="ctxname">${esc(c.name)}</div><div class="ctxsub">${esc(sub||'')}</div></div><div class="ctxright"><small>${esc(label)}</small><b>${esc(value)}</b></div></div>`}
-function amtModeHTML(){return`<div class="amtmode"><button data-act="amtMode" data-v="ribuan">Ribuan · .000 otomatis</button><button data-act="amtMode" data-v="pas">Nominal pas</button><small id="f-amthint"></small></div>`}
-function segDebt(){return`<div class="admgrid"><button data-act="adm" data-v="1"><b>Pakai Admin</b><small>Admin ditambah ke total</small></button><button data-act="adm" data-v="0"><b>Tanpa Admin</b><small>Pembayaran masuk kas</small></button><button data-act="adm" data-v="2"><b>Potong Admin</b><small>Admin dipotong dari nominal</small></button></div>`}
+ return`<div class="ctx"><div class="av" style="${avStyle(c.name)}">${esc(avIni(c.name))}</div><div class="ctxmain"><div class="ctxname">${esc(c.name)}</div></div><div class="ctxright"><small>${esc(label)}</small><b>${esc(value)}</b></div></div>`}
+function amtModeHTML(){return`<div class="amtmode"><button data-act="amtMode" data-v="ribuan">Ribuan · .000 otomatis</button><button data-act="amtMode" data-v="pas">Nominal pas</button></div>`}
+function segDebt(){return`<div class="admgrid"><button data-act="adm" data-v="1"><b>Pakai Admin</b></button><button data-act="adm" data-v="0"><b>Tanpa Admin</b></button><button data-act="adm" data-v="2"><b>Potong Admin</b></button></div>`}
 function debtForm(cid){const c=cust(cid);if(!c)return;
  const modeAwal=['Tanpa Admin','Pakai Admin','Potong Admin'][defAdm(cid)];
  const m=openM('Tambah Hutang',()=>`${formCtx(cid,'Sisa saat ini',rp(cR(cid)),'Pilihan admin terakhir: '+modeAwal)}<label class="flabel" id="f-al">Nominal pokok</label>
-<div class="amtrow"><div class="amtbox"><span>Rp</span><input id="f-amt" class="num" inputmode="none" placeholder="0" autocomplete="off"></div><button class="ic" data-act="clr" aria-label="Hapus nominal">✕</button></div>${amtModeHTML()}
-<div class="quickgrid">${db.settings.quick.map(v=>`<button class="chip" data-act="q" data-v="${v}">+${rp(v)}</button>`).join('')}</div>
-<label class="flabel">Admin</label>${segDebt()}<label class="flabel">Catatan</label><input class="forminput" id="f-note" maxlength="120" placeholder="Opsional" autocomplete="off">
+<div class="amtrow"><div class="amtbox"><span>Rp</span><input id="f-amt" class="num" inputmode="none" placeholder="0" autocomplete="off"></div><button class="ic" data-act="clr" aria-label="Hapus nominal">✕</button></div>
+<div class="quickgrid" style="margin-top:12px">${db.settings.quick.map(v=>`<button class="chip" data-act="q" data-v="${v}">+${rp(v)}</button>`).join('')}</div>${amtModeHTML()}
+<label class="flabel">Catatan</label><input class="forminput" id="f-note" maxlength="120" placeholder="Opsional" autocomplete="off">
 <div class="sum" id="f-sum"></div><button class="btn pri savebig" data-act="saveDebt">Simpan Hutang</button>`);
  m.f={t:'debt',cid,adm:defAdm(cid),amtMode:'ribuan'};upd(m)}
 function eDebtForm(id){const d=debt(id);if(!d)return;
@@ -562,14 +573,14 @@ function applyGroup(cid,a,note,ts,gid,ov,prioId){const T=cR(cid),gt=T===0?'direc
 function payGroupForm(gid){const es=gEntries(gid);if(!es.length)return;const cid=es[0].d.cid,c=cust(cid),p0=es[0].p,ga=p0.ga||es.reduce((a,e)=>a+e.p.amt,0);
  const T=cR(cid)+es.filter(e=>!e.d.direct).reduce((a,e)=>a+e.p.amt,0);
  const m=openM('Edit Pembayaran',()=>`${formCtx(cid,'Total sisa',rp(T),'Pembayaran akan dialokasikan otomatis')}<label class="flabel">Jumlah bayar</label>
-<div class="amtrow"><div class="amtbox"><span>Rp</span><input id="f-amt" class="num" inputmode="none" placeholder="0" autocomplete="off" value="${ga.toLocaleString('id-ID')}"></div><button class="ic" data-act="clr" aria-label="Hapus nominal">✕</button></div>${amtModeHTML()}
-<div class="quickgrid">${T>0?`<button class="chip" data-act="full" data-v="${Math.floor(T/2)}">Setengah</button><button class="chip" data-act="full" data-v="${T}">Semua</button>`:''}${db.settings.quick.map(v=>`<button class="chip" data-act="q" data-v="${v}">+${rp(v)}</button>`).join('')}</div>
+<div class="amtrow"><div class="amtbox"><span>Rp</span><input id="f-amt" class="num" inputmode="none" placeholder="0" autocomplete="off" value="${ga.toLocaleString('id-ID')}"></div><button class="ic" data-act="clr" aria-label="Hapus nominal">✕</button></div>
+<div class="quickgrid" style="margin-top:12px">${T>0?`<button class="chip" data-act="full" data-v="${Math.floor(T/2)}">Setengah</button><button class="chip" data-act="full" data-v="${T}">Semua</button>`:''}${db.settings.quick.map(v=>`<button class="chip" data-act="q" data-v="${v}">+${rp(v)}</button>`).join('')}</div>${amtModeHTML()}
 <label class="flabel">Tanggal &amp; waktu</label><input class="forminput" id="f-ts" type="datetime-local" value="${loc(p0.ts)}"><label class="flabel">Catatan</label><input class="forminput" id="f-note" maxlength="120" placeholder="Opsional" autocomplete="off" value="${esc(p0.note||'')}">
 ${OVB}<div class="sum" id="f-sum"></div><button class="btn pri savebig savegreen" data-act="savePayG">Simpan Pembayaran</button>`);m.f={t:'payg',gid,cid,T,ov:ovDef(),amtMode:'pas'};upd(m)}
 function payCForm(cid){const c=cust(cid),T=cR(cid);if(!c)return;
  const m=openM('Bayar Hutang',()=>`${formCtx(cid,'Total sisa',rp(T),T?'Dibayar dari hutang tertua':'Tidak ada sisa hutang')}<label class="flabel">Jumlah bayar</label>
-<div class="amtrow"><div class="amtbox"><span>Rp</span><input id="f-amt" class="num" inputmode="none" placeholder="0" autocomplete="off"></div><button class="ic" data-act="clr" aria-label="Hapus nominal">✕</button></div>${amtModeHTML()}
-<div class="quickgrid">${T>0?`<button class="chip" data-act="full" data-v="${Math.floor(T/2)}">Setengah</button><button class="chip" data-act="full" data-v="${T}">Semua</button>`:''}${db.settings.quick.map(v=>`<button class="chip" data-act="q" data-v="${v}">+${rp(v)}</button>`).join('')}</div>
+<div class="amtrow"><div class="amtbox"><span>Rp</span><input id="f-amt" class="num" inputmode="none" placeholder="0" autocomplete="off"></div><button class="ic" data-act="clr" aria-label="Hapus nominal">✕</button></div>
+<div class="quickgrid" style="margin-top:12px">${T>0?`<button class="chip" data-act="full" data-v="${Math.floor(T/2)}">Setengah</button><button class="chip" data-act="full" data-v="${T}">Semua</button>`:''}${db.settings.quick.map(v=>`<button class="chip" data-act="q" data-v="${v}">+${rp(v)}</button>`).join('')}</div>${amtModeHTML()}
 <label class="flabel">Tanggal &amp; waktu</label><input class="forminput" id="f-ts" type="datetime-local" value="${loc(Date.now())}"><label class="flabel">Catatan</label><input class="forminput" id="f-note" maxlength="120" placeholder="Opsional" autocomplete="off">
 ${OVB}<div class="sum" id="f-sum"></div><button class="btn pri savebig savegreen" data-act="savePayC">Simpan Pembayaran</button>`);
  m.f={t:'payc',cid,T,ov:ovDef(),amtMode:'ribuan'};upd(m)}
@@ -587,30 +598,30 @@ function openSettings(){const s=db.settings;
  const tr=(t)=>`<div class="tr"><span class="mn"></span><input class="num t-max" inputmode="none" value="${t.max.toLocaleString('id-ID')}" placeholder="Batas atas"><input class="num t-fee" inputmode="none" value="${t.fee.toLocaleString('id-ID')}" placeholder="Admin"><button class="x" data-act="rmt" aria-label="Hapus rentang">✕</button></div>`;
  const qr=v=>`<div class="tr" style="grid-template-columns:1fr auto"><input class="num q-v" inputmode="none" value="${v.toLocaleString('id-ID')}"><button class="x" data-act="rmq" aria-label="Hapus">✕</button></div>`;
  const m=openM('Pengaturan',()=>`
- <section class="setsec"><div class="sethead"><div class="seticon">％</div><div><b>Admin</b><small>Default untuk pelanggan baru atau yang belum pernah memilih. Pilihan terakhir tiap pelanggan tetap diingat.</small></div></div>
+ <section class="setsec"><div class="sethead"><div class="seticon">％</div><div><b>Admin</b></div></div>
  ${segDebt()}
  <div class="setlabel">Rentang admin berdasarkan pokok</div><div class="tierhead"><span>Batas atas</span><span>Admin</span><span></span></div>
  <div id="tiers">${s.tiers.map(tr).join('')}</div><button class="addbtn" data-act="addT">+ Tambah rentang</button></section>
 
- <section class="setsec"><div class="sethead"><div class="seticon">⚡</div><div><b>Nominal cepat</b><small>Tombol tambahan nominal di form hutang dan pembayaran.</small></div></div>
+ <section class="setsec"><div class="sethead"><div class="seticon">⚡</div><div><b>Nominal cepat</b></div></div>
  <div id="qs">${s.quick.map(qr).join('')}</div><button class="addbtn" data-act="addQ" style="margin-top:9px">+ Tambah nominal</button></section>
 
- <section class="setsec"><div class="sethead"><div class="seticon">◉</div><div><b>Ketuk cepat</b><small>Ketuk ikon pelanggan berulang untuk menambah hutang tanpa membuka form.</small></div></div>
+ <section class="setsec"><div class="sethead"><div class="seticon">◉</div><div><b>Ketuk cepat</b></div></div>
  <div class="seg"><button data-act="tapon" data-v="1">Aktif</button><button data-act="tapon" data-v="0">Nonaktif</button></div>
  <div class="tapgrid" style="margin-top:13px"><div class="wide"><label>Kelipatan nominal (Rp)</label><input id="f-tstep" class="num" inputmode="none" value="${s.tap.step.toLocaleString('id-ID')}"></div>
  <div><label>Mulai ketukan ke-</label><input id="f-tmin" class="num" inputmode="none" value="${s.tap.min}"></div>
  <div><label>Jeda (detik)</label><input id="f-tsec" class="num" inputmode="none" value="${s.tap.sec}"></div></div></section>
 
- <section class="setsec"><div class="sethead"><div class="seticon">▦</div><div><b>Kas &amp; sentuhan</b><small>Atur cara hutang memengaruhi kas dan getaran aplikasi.</small></div></div>
- <div class="setrow"><div class="setrowmain"><b>Hutang mengurangi Kas</b><small>Isi modal awal lewat Keuangan &gt; Setor.</small></div><div class="seg"><button data-act="lend" data-v="1">Ya</button><button data-act="lend" data-v="0">Tidak</button></div></div>
- <div class="setrow"><div class="setrowmain"><b>Getaran sentuh</b><small>Getaran ringan saat menekan, menyimpan, dan menghapus.</small></div><div class="seg"><button data-act="hap" data-v="1">Aktif</button><button data-act="hap" data-v="0">Nonaktif</button></div></div></section>
+ <section class="setsec"><div class="sethead"><div class="seticon">▦</div><div><b>Kas &amp; sentuhan</b></div></div>
+ <div class="setrow"><div class="setrowmain"><b>Hutang mengurangi Kas</b></div><div class="seg"><button data-act="lend" data-v="1">Ya</button><button data-act="lend" data-v="0">Tidak</button></div></div>
+ <div class="setrow"><div class="setrowmain"><b>Getaran sentuh</b></div><div class="seg"><button data-act="hap" data-v="1">Aktif</button><button data-act="hap" data-v="0">Nonaktif</button></div></div></section>
 
  <div class="setsave"><button class="btn pri savebig" data-act="saveSet">Simpan Pengaturan</button></div>
 
- <section class="setsec" style="margin-top:12px"><div class="sethead"><div class="seticon">⤓</div><div><b>Backup data</b><small>Ekspor untuk cadangan, atau impor untuk memulihkan data.</small></div></div>
+ <section class="setsec" style="margin-top:12px"><div class="sethead"><div class="seticon">⤓</div><div><b>Backup data</b></div></div>
  <div class="backupgrid"><button data-act="exp">Ekspor</button><button data-act="impb">Impor / Pulihkan</button></div></section>
 
- <section class="setsec"><div class="sethead"><div class="seticon">↻</div><div><b>Pembaruan aplikasi</b><small>${window.Android&&Android.checkUpdate?'Cek versi terbaru dari alamat pembaruan.':'Pembaruan otomatis hanya tersedia di aplikasi Android.'}</small></div></div>
+ <section class="setsec"><div class="sethead"><div class="seticon">↻</div><div><b>Pembaruan aplikasi</b>${window.Android&&Android.checkUpdate?'':'<small>Pembaruan otomatis hanya tersedia di aplikasi Android.</small>'}</div></div>
  <span class="buildbadge">Build ${APP_V}</span>
  ${window.Android&&Android.checkUpdate?`<input id="f-upd" value="${esc(s.updateUrl||'')}" placeholder="https://…/" autocomplete="off" style="margin-top:11px"><button class="btn" style="margin-top:9px" data-act="chkUpd">Cek Pembaruan</button><small id="upd-st" style="display:block;margin-top:8px"></small>`:''}</section>`);
  m.f={t:'set',adm:defAdm(),tapon:s.tap.on,lend:!!s.lendKas,hap:s.haptic!==false};m.tr=tr;m.qr=qr;upd(m);fixT(m)}
@@ -620,7 +631,7 @@ function pay(d,amt,note,ts,type,g,ga,gt){const p={id:uid(),amt,note:note||'',ts,
 function act(a,d,b){const t=topM();switch(a){
  case'close':closeM();break;
  case'tab':tab=d.t;render();scrollTo({top:0});break;
- case'mainMenu':openM('Menu',()=>`<div class="menulist"><button data-act="goPage" data-t="f"><span class="mi">▦</span><span><b>Keuangan</b><small>Kas, keuntungan, pengeluaran, statistik</small></span></button><button data-act="goPage" data-t="h"><span class="mi">↺</span><span><b>Riwayat</b><small>Semua hutang dan pembayaran</small></span></button><button data-act="menuSettings"><span class="mi">⚙️</span><span><b>Pengaturan</b><small>Admin, nominal cepat, backup, pembaruan</small></span></button></div>`);break;
+ case'mainMenu':openM('Menu',()=>`<div class="menulist"><button data-act="goPage" data-t="f"><span class="mi">▦</span><span><b>Keuangan</b></span></button><button data-act="goPage" data-t="h"><span class="mi">↺</span><span><b>Riwayat</b></span></button><button data-act="menuSettings"><span class="mi">⚙️</span><span><b>Pengaturan</b></span></button></div>`);break;
  case'goPage':closeM();tab=d.t;render();scrollTo({top:0});break;
  case'menuSettings':closeM();setTimeout(openSettings,80);break;
  case'toggleCustFilter':db.settings.showCustFilter=db.settings.showCustFilter!==true;save();render();break;
@@ -782,7 +793,7 @@ if(dataRusak)setTimeout(()=>openM('Data lama gagal dibaca',()=>`<p class="msg">D
 /* ===== keypad nominal ===== */
 var KP={el:null,inp:null,nc:0};
 function kpBuild(){const k=document.createElement('div');k.id='kp';
- k.innerHTML='<button class="kc" data-k="hide" aria-label="Tutup keypad"><svg width="26" height="14" viewBox="0 0 26 14"><path d="M3 2l10 10L23 2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="kg">'+['1','2','3','4','5','6','7','8','9','0','000','⌫'].map(x=>'<button data-k="'+x+'">'+x+'</button>').join('')+'</div><div class="kact"><button class="kdone" data-k="done">SELESAI</button><button class="kok" data-k="ok"></button></div>';
+ k.innerHTML='<button class="kc" data-k="hide" aria-label="Tutup keypad"><svg width="26" height="14" viewBox="0 0 26 14"><path d="M3 2l10 10L23 2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="kadmin" hidden><button data-k="adm1">Pakai Admin</button><button data-k="adm0">Tanpa Admin</button><button data-k="adm2">Potong Admin</button></div><div class="kg">'+['1','2','3','4','5','6','7','8','9','0','000','⌫'].map(x=>'<button data-k="'+x+'">'+x+'</button>').join('')+'</div><div class="kact"><button class="kdone" data-k="done">SELESAI</button><button class="kok" data-k="ok"></button></div>';
  document.body.appendChild(k);KP.el=k;
  k.addEventListener('mousedown',e=>e.preventDefault());
  k.addEventListener('click',e=>{if(Date.now()<KP.nc)return;const b=e.target.closest('[data-k]');if(b)kpKey(b.dataset.k)});
@@ -795,6 +806,7 @@ function kpBuild(){const k=document.createElement('div');k.id='kp';
 function kpSync(){const i=KP.inp;if(!KP.el||!i)return;const a=parseInt(i.value.replace(/\D/g,''))||0,b=KP.el.querySelector('.kok'),m=topM(),f=m&&m.f;
  const ribuan=i.id==='f-amt'&&f&&f.amtMode==='ribuan',k000=KP.el.querySelector('[data-k="000"],[data-k="pas"]');if(k000){k000.dataset.k=ribuan?'pas':'000';k000.textContent=ribuan?'Pas':'000'}
  const saveAct=i.id==='f-amt'&&f?({debt:'saveDebt',pay:'savePay',payc:'savePayC',payg:'savePayG'}[f.t]||null):null;
+ const kadmin=KP.el.querySelector('.kadmin');if(kadmin){kadmin.hidden=!(i.id==='f-amt'&&f&&f.t==='debt');kadmin.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',f&&x.dataset.k==='adm'+f.adm))}
  b.dataset.save=saveAct||'';b.classList.toggle('savepay',!!saveAct&&f.t!=='debt');
  if(saveAct){b.disabled=!a;
   if(f.t==='debt'){const x=mkAmt(a,f.adm);b.textContent=a?'SIMPAN HUTANG · '+rp(x.principal+x.admin):'MASUKKAN NOMINAL'}
@@ -805,6 +817,7 @@ function kpShow(i){if(!KP.el)kpBuild();KP.inp=i;try{i.focus({preventScroll:true}
  document.documentElement.style.setProperty('--kh',KP.el.offsetHeight+'px');setTimeout(()=>{try{i.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},80)}
 function kpHide(v){if(!KP.el)return;KP.el.classList.remove('on');document.body.classList.remove('kpo');if(KP.inp){try{KP.inp.blur()}catch(e){}KP.inp=null}}
 function kpKey(k){const i=KP.inp;if(!i)return;
+ if(k.startsWith('adm')){const m=topM();if(m&&m.f&&m.f.t==='debt'){m.f.adm=+k.slice(3);buzz('tap');upd(m)}return}
  if(k==='hide'||k==='done')return kpHide();
  if(k==='ok'){const b=KP.el.querySelector('.kok');if(b.disabled)return;const saveAct=b.dataset.save;kpHide(1);if(saveAct)act(saveAct,{});return}
  if(k==='pas'){const m=topM();if(m&&m.f){m.f.amtMode='pas';upd(m)}kpSync();buzz('key');return}
