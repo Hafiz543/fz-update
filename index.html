@@ -212,14 +212,50 @@ body{padding-bottom:96px}
 #kp .kact .kok{margin-top:0}
 #kp .kdone{height:52px;border-radius:14px;background:#14213a;border:1px solid #2a4068;color:var(--ink);font-weight:750;letter-spacing:.3px}
 #kp .kok.savepay{background:linear-gradient(145deg,#54d9a5,#25b982);color:#04150e}
+
+/* Keuangan/Riwayat dipisah ke menu; filter pelanggan bisa disembunyikan */
+.pagehead{display:flex;align-items:center;gap:11px;margin:2px 0 14px}.pagehead .back{width:44px;height:44px;border-radius:14px;background:#111d34;border:1px solid #263d66;font-size:20px;flex:none}.pagehead b{font-size:20px;display:block;line-height:1.15}.pagehead small{color:var(--mute)}
+.menulist{display:grid;gap:9px}.menulist button{display:flex;align-items:center;gap:12px;text-align:left;background:#111d34;border:1px solid #263d66;border-radius:17px;padding:14px;min-height:68px}.menulist .mi{width:42px;height:42px;border-radius:13px;background:var(--ps);display:grid;place-items:center;font-size:19px;flex:none}.menulist b{display:block;font-size:16px}.menulist small{color:var(--mute)}
+.toolbar .ftoggle{width:auto;min-width:76px;padding:0 12px;font-size:13.5px;font-weight:750;color:var(--mute)}.toolbar .ftoggle.on{background:var(--ps);color:var(--ink);border-color:#35598e}
+.cfilter[hidden]{display:none}.cfilter .viewbtn{flex:0 0 44px;font-size:16px}
+
+/* Tombol × pencarian custom dengan animasi halus, tanpa efek membal */
+.searchwrap{position:relative;flex:1;min-width:0}.searchwrap input{width:100%;padding-right:44px!important;-webkit-appearance:none;appearance:none}
+.searchwrap input::-webkit-search-cancel-button,.searchwrap input::-webkit-search-decoration{display:none;-webkit-appearance:none}
+@keyframes searchClearIn{from{opacity:0;transform:translateY(-50%) scale(.82) rotate(-35deg)}to{opacity:1;transform:translateY(-50%) scale(1) rotate(0)}}
+@keyframes searchRefresh{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+.searchclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:#22345a;color:var(--ink);font-size:18px;line-height:1;display:grid;place-items:center;transition:transform .14s ease-out,background .14s ease-out,opacity .14s ease-out!important;animation:searchClearIn .18s ease-out}
+.searchclear[hidden]{display:none}.searchclear:active,.searchclear.press{transform:translateY(-50%) scale(.9)!important;background:#2b4472}
+.search-refresh{animation:searchRefresh .2s ease-out}
+body.search-noanim #cl *,body.search-noanim #hl *{transition:none!important;animation:none!important}
+
+/* Pengaturan berkelompok dan drawer lebih mudah digeser */
+.sh{position:relative}.sh:before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:42px;height:5px;border-radius:99px;background:#3a4f78;z-index:2}
+.mh{padding-top:18px!important}
+.setsec{background:#0e1930;border:1px solid #22365e;border-radius:20px;padding:15px;margin-bottom:12px}
+.sethead{display:flex;gap:11px;align-items:flex-start;margin-bottom:13px}.seticon{width:40px;height:40px;border-radius:13px;background:#1b3158;display:grid;place-items:center;font-size:18px;flex:none}
+.sethead b{display:block;font-size:16px;line-height:1.2}.sethead small{color:var(--mute);display:block;margin-top:2px;line-height:1.35}
+.setlabel{font-weight:750;font-size:13.5px;color:#c8d7ee;margin:14px 0 7px}.setlabel:first-of-type{margin-top:0}
+.setsec .seg{background:#0a1428;border-color:#263d66}.setsec input{background:#0a1428;border:1px solid #263d66;border-radius:14px;padding:13px;width:100%}
+#tiers .tr{background:#0a1428;border:1px solid #22365e;border-radius:15px;padding:10px;margin-bottom:8px}
+#tiers .tr .mn{font-weight:650;color:#aebfda}
+.tierhead{display:grid;grid-template-columns:1fr 1fr 44px;gap:6px;color:var(--mute);font-size:12px;font-weight:700;margin:0 2px 6px}
+#qs{display:grid;grid-template-columns:1fr 1fr;gap:8px}#qs .tr{margin:0;background:#0a1428;border:1px solid #22365e;border-radius:15px;padding:7px}
+.addbtn{width:100%;min-height:46px;border:1px dashed #35598e;border-radius:14px;color:#9fc2ff;font-weight:750;margin-top:2px}
+.tapgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tapgrid .wide{grid-column:1/-1}.tapgrid label{margin:0 0 6px}
+.setrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #1d2f52}.setrow:first-of-type{border-top:0;padding-top:0}
+.setrowmain{flex:1;min-width:0}.setrowmain b{display:block;font-size:14.5px}.setrowmain small{color:var(--mute);display:block;margin-top:2px;line-height:1.35}
+.setrow .seg{width:148px;flex:none}.setrow .seg button{padding:9px 4px;font-size:13px}
+.setsave{position:sticky;bottom:-2px;z-index:3;padding:10px 0 2px;background:linear-gradient(180deg,transparent,#08101f 28%)}
+.backupgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.backupgrid button{min-height:58px;border-radius:16px;background:#14213a;border:1px solid #2a4068;font-weight:800}
+.buildbadge{display:inline-flex;align-items:center;gap:7px;background:#1b3158;border:1px solid #35598e;border-radius:99px;padding:6px 10px;font-weight:800;color:#bcd6ff}
 </style></head><body>
 <div class="w">
-<header><div class="brand"><div class="mark">FZ</div><div><h1>Debt Manager</h1><p>Catatan hutang pelanggan · Offline</p></div></div><button class="ic" data-act="settings" aria-label="Pengaturan">⚙️</button></header>
+<header><div class="brand"><div class="mark">FZ</div><div><h1>Debt Manager</h1><p>Catatan hutang pelanggan · Offline</p></div></div><button class="ic" data-act="mainMenu" aria-label="Menu">☰</button></header>
 <div class="stats" id="stats"></div>
-<nav class="mainnav"><button data-act="tab" data-t="c" id="tc"><span>◉</span><small>Pelanggan</small></button><button data-act="tab" data-t="f" id="tf"><span>▦</span><small>Keuangan</small></button><button data-act="tab" data-t="h" id="th"><span>↺</span><small>Riwayat</small></button></nav>
-<div id="pc"><div class="toolbar"><div class="bar"><input id="q" type="search" placeholder="Cari pelanggan…" autocomplete="off"><button class="ic" data-act="sort" id="vs" aria-label="Urutkan">⇅</button><button class="ic" data-act="viewT" id="vt"></button></div><div class="cfilter" id="cfilter"></div></div><div id="cl"></div></div>
-<div id="ph" hidden><div class="bar"><input id="hq" type="search" placeholder="Cari riwayat (nama, catatan, nominal)…" autocomplete="off"><button class="ic" data-act="clrAll" aria-label="Bersihkan riwayat lama">🧹</button></div><div id="hl"></div></div>
-<div id="pf" hidden style="margin-top:12px"><div class="seg"><button data-act="fsub" data-v="c" id="fsc">Catatan</button><button data-act="fsub" data-v="s" id="fss">Statistik</button></div>
+<div id="pc"><div class="toolbar"><div class="bar"><div class="searchwrap"><input id="q" type="search" placeholder="Cari pelanggan…" autocomplete="off"><button class="searchclear" data-act="clearSearch" data-target="q" aria-label="Bersihkan pencarian pelanggan" hidden>×</button></div><button class="ic ftoggle" data-act="toggleCustFilter" id="ftoggle">Filter</button><button class="ic" data-act="sort" id="vs" aria-label="Urutkan">⇅</button></div><div class="cfilter" id="cfilter"></div></div><div id="cl"></div></div>
+<div id="ph" hidden><div class="pagehead"><button class="back" data-act="tab" data-t="c" aria-label="Kembali ke pelanggan">‹</button><div><b>Riwayat</b><small>Semua hutang dan pembayaran</small></div></div><div class="bar"><div class="searchwrap"><input id="hq" type="search" placeholder="Cari riwayat (nama, catatan, nominal)…" autocomplete="off"><button class="searchclear" data-act="clearSearch" data-target="hq" aria-label="Bersihkan pencarian riwayat" hidden>×</button></div><button class="ic" data-act="clrAll" aria-label="Bersihkan riwayat lama">🧹</button></div><div id="hl"></div></div>
+<div id="pf" hidden><div class="pagehead"><button class="back" data-act="tab" data-t="c" aria-label="Kembali ke pelanggan">‹</button><div><b>Keuangan</b><small>Kas, keuntungan, dan statistik</small></div></div><div class="seg"><button data-act="fsub" data-v="c" id="fsc">Catatan</button><button data-act="fsub" data-v="s" id="fss">Statistik</button></div>
 <div id="fc" style="margin-top:12px"></div>
 <div id="fs" hidden style="margin-top:12px"><div class="chips" style="margin:0 0 10px"><button class="chip" data-act="rng" data-v="m0">Bulan ini</button><button class="chip" data-act="rng" data-v="m1">Bulan lalu</button><button class="chip" data-act="rng" data-v="d7">7 hari</button><button class="chip" data-act="rng" data-v="d30">30 hari</button></div>
 <div class="row"><div style="flex:1"><small>Mulai</small><input type="date" id="sa"></div><div style="flex:1"><small>Berakhir</small><input type="date" id="sb"></div></div><div id="fsr" style="margin-top:12px"></div></div></div>
@@ -227,13 +263,13 @@ body{padding-bottom:96px}
 <button class="fab" data-act="addCust" id="fab">+ Pelanggan</button>
 <div id="toast"></div><input type="file" id="imp" accept=".json,application/json" hidden>
 <script>
-const APP_V=26;
+const APP_V=27;
 const KEY='fzdm_v4',$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>(n<0?'-':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fmt=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const loc=t=>new Date(t-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
 const num=el=>parseInt((el.value||'').replace(/\D/g,''))||0;
-const def=()=>({customers:[],debts:[],fin:[],arch:{},settings:{lendKas:false,tiers:[{min:1,max:20000,fee:2000},{min:20001,max:50000,fee:3000},{min:50001,max:100000,fee:5000}],useAdmin:true,quick:[5000,10000,15000,20000,50000],view:'grid',sort:{by:'recent',dir:'desc'},tap:{on:true,step:5000,min:3,sec:2},haptic:true,updateUrl:'https://raw.githubusercontent.com/Hafiz543/fz-update/main/'}});
+const def=()=>({customers:[],debts:[],fin:[],arch:{},settings:{lendKas:false,tiers:[{min:1,max:20000,fee:2000},{min:20001,max:50000,fee:3000},{min:50001,max:100000,fee:5000}],useAdmin:true,quick:[5000,10000,15000,20000,50000],view:'grid',sort:{by:'recent',dir:'desc'},tap:{on:true,step:5000,min:3,sec:2},haptic:true,showCustFilter:false,updateUrl:'https://raw.githubusercontent.com/Hafiz543/fz-update/main/'}});
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const isInt=v=>Number.isSafeInteger(v);
 const isTs=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
@@ -244,7 +280,7 @@ function norm(j){const x=j&&j.data||j;if(!isObj(x)||!Array.isArray(x.customers)|
  const rawSort=rawS.sort==null?{}:rawS.sort,rawTap=rawS.tap==null?{}:rawS.tap;if(!isObj(rawSort)||!isObj(rawTap))throw 0;
  const settings={...D.settings,...rawS,sort:{...D.settings.sort,...rawSort},tap:{...D.settings.tap,...rawTap}};
  if(!['grid','list'].includes(settings.view)||!['recent','name','debt','open','freq'].includes(settings.sort.by)||!['asc','desc'].includes(settings.sort.dir))throw 0;
- if(typeof settings.lendKas!=='boolean'||typeof settings.useAdmin!=='boolean'||typeof settings.haptic!=='boolean'||typeof settings.tap.on!=='boolean')throw 0;
+ if(typeof settings.lendKas!=='boolean'||typeof settings.useAdmin!=='boolean'||typeof settings.haptic!=='boolean'||typeof settings.tap.on!=='boolean'||(settings.showCustFilter!=null&&typeof settings.showCustFilter!=='boolean'))throw 0;
  if(settings.admMode!=null&&![0,1,2].includes(settings.admMode))throw 0;
  if(!isInt(settings.tap.step)||settings.tap.step<=0||!isInt(settings.tap.min)||settings.tap.min<2||settings.tap.min>10||typeof settings.tap.sec!=='number'||!Number.isFinite(settings.tap.sec)||settings.tap.sec<1||settings.tap.sec>5)throw 0;
  if(typeof settings.updateUrl!=='string'||!/^https:\/\//i.test(settings.updateUrl))settings.updateUrl=D.settings.updateUrl;
@@ -298,13 +334,17 @@ function avHue(n){const ch=avIni(n);if(ch>='A'&&ch<='Z')return Math.round((ch.ch
 const avStyle=n=>{const h=avHue(n);return`--avbg:hsl(${h},45%,26%);--avfg:hsl(${h},90%,80%)`};
 /* ===== modal stack + Back button ===== */
 let lpUntil=0;const stack=[],topM=()=>stack[stack.length-1],$m=s=>topM().el.querySelector(s);
-function dragClose(m){const el=m.el,sh=el.querySelector('.sh');let ly=0,y0=0,drag=false,vt=0,v=0,ok=false;
- el.addEventListener('touchstart',e=>{if(!e.touches||!e.touches[0])return;ly=e.touches[0].clientY;drag=false;v=0;vt=Date.now();ok=m.mb.scrollTop<=1&&!e.target.closest('input,textarea,button,select,[data-act]')},{passive:true});
- el.addEventListener('touchmove',e=>{if(!e.touches||!e.touches[0])return;const y=e.touches[0].clientY;
-  if(!drag){if(ok&&y>ly&&m.mb.scrollTop<=1&&sh.contains(e.target)){drag=true;y0=ly;sh.style.transition='none'}else{ly=y;return}}
+function dragClose(m){const el=m.el,sh=el.querySelector('.sh');let sx=0,sy=0,ly=0,y0=0,drag=false,vt=0,v=0,ok=false;
+ el.addEventListener('touchstart',e=>{if(!e.touches||!e.touches[0])return;sx=e.touches[0].clientX;sy=ly=e.touches[0].clientY;drag=false;v=0;vt=Date.now();ok=!e.target.closest('input,textarea,select')},{passive:true});
+ el.addEventListener('touchmove',e=>{if(!e.touches||!e.touches[0])return;const x=e.touches[0].clientX,y=e.touches[0].clientY;
+  if(!drag){
+   if(m.mb.scrollTop>1){sx=x;sy=ly=y;return}
+   const dy=y-sy,dx=x-sx;
+   if(ok&&dy>8&&dy>Math.abs(dx)*1.15&&sh.contains(e.target)){drag=true;y0=sy;sh.style.transition='none';lpUntil=Date.now()+700;document.querySelectorAll('.press').forEach(z=>z.classList.remove('press'))}
+   else{ly=y;return}}
   const dy=y-y0;if(dy<=0){drag=false;sh.style.transform='';sh.style.transition='';ly=y;return}
-  e.preventDefault();const n=Date.now();v=(y-ly)/Math.max(1,n-vt);vt=n;ly=y;sh.style.transform=`translateY(${dy}px)`;sh.dataset.dy=dy},{passive:false});
- const end=()=>{if(!drag)return;drag=false;const dy=+sh.dataset.dy||0;sh.dataset.dy=0;sh.style.transition='';
+  e.preventDefault();const n=Date.now();v=(y-ly)/Math.max(1,n-vt);vt=n;ly=y;lpUntil=Date.now()+500;sh.style.transform=`translateY(${dy}px)`;sh.dataset.dy=dy},{passive:false});
+ const end=()=>{if(!drag)return;drag=false;lpUntil=Date.now()+500;const dy=+sh.dataset.dy||0;sh.dataset.dy=0;sh.style.transition='';
   if(dy>110||(v>0.6&&dy>40)){sh.style.transform='translateY(100%)';el.style.opacity=0;closeM()}else sh.style.transform=''};
  el.addEventListener('touchend',end);el.addEventListener('touchcancel',end)}
 function openM(title,render){kpHide(1);const el=document.createElement('div');el.className='ov';
@@ -324,13 +364,13 @@ function render(){
  const grupHariIni=new Set();let bayarHariIni=0;dd.forEach(d=>d.pays.forEach(p=>{if(new Date(p.ts).toDateString()!==hariIni)return;if(p.g){if(grupHariIni.has(p.g))return;grupHariIni.add(p.g);bayarHariIni+=p.ga||0}else bayarHariIni+=p.amt}));
  const pelangganHutang=db.customers.filter(c=>cR(c.id)>0).length;
  $('#stats').innerHTML=`<div class="sumhero"><div class="sumtop"><div><div class="sumlabel">Total sisa hutang</div><div class="sumtotal ${sisa?'bad':'good'}">${sisa?rp(sisa):'Semua lunas'}</div><small>${pelangganHutang} pelanggan masih punya sisa</small></div><button class="copyall" data-act="cpAll">⧉ Salin</button></div><div class="today"><div><small>Hutang hari ini</small><b>${rp(hutangHariIni)}</b></div><div><small>Pembayaran hari ini</small><b class="good">${rp(bayarHariIni)}</b></div></div></div><div class="sumstats"><div><small>Pelanggan</small><b>${db.customers.length}</b></div><div><small>Belum lunas</small><b>${n}</b></div><div><small>Punya sisa</small><b>${pelangganHutang}</b></div></div>`;
- $('#tc').classList.toggle('on',tab==='c');$('#th').classList.toggle('on',tab==='h');$('#tf').classList.toggle('on',tab==='f');$('#pf').hidden=tab!=='f';if(tab==='f')renderFin();
+ $('#stats').hidden=tab!=='c';$('#pf').hidden=tab!=='f';if(tab==='f')renderFin();
  $('#pc').hidden=tab!=='c';$('#ph').hidden=tab!=='h';$('#fab').hidden=tab!=='c';
- const v=db.settings.view;$('#vt').textContent=v==='grid'?'☰':'▦';$('#vt').setAttribute('aria-label',v==='grid'?'Ganti ke tampilan List':'Ganti ke tampilan Grid');
+ const v=db.settings.view,filterOpen=db.settings.showCustFilter===true;$('#cfilter').hidden=!filterOpen;$('#ftoggle').classList.toggle('on',filterOpen||cfilter!=='all');$('#ftoggle').textContent=cfilter==='all'?'Filter':'Filter •';
  const q=$('#q').value.trim().toLowerCase();
  const semuaPelanggan=db.customers.filter(c=>c.name.toLowerCase().includes(q));
  const jmlHutang=semuaPelanggan.filter(c=>cR(c.id)>0).length,jmlLunas=semuaPelanggan.length-jmlHutang;
- $('#cfilter').innerHTML=`<button class="${cfilter==='all'?'on':''}" data-act="cfilter" data-v="all">Semua ${semuaPelanggan.length}</button><button class="${cfilter==='debt'?'on':''}" data-act="cfilter" data-v="debt">Punya hutang ${jmlHutang}</button><button class="${cfilter==='clear'?'on':''}" data-act="cfilter" data-v="clear">Lunas ${jmlLunas}</button>`;
+ $('#cfilter').innerHTML=`<button class="${cfilter==='all'?'on':''}" data-act="cfilter" data-v="all">Semua ${semuaPelanggan.length}</button><button class="${cfilter==='debt'?'on':''}" data-act="cfilter" data-v="debt">Punya hutang ${jmlHutang}</button><button class="${cfilter==='clear'?'on':''}" data-act="cfilter" data-v="clear">Lunas ${jmlLunas}</button><button class="viewbtn" data-act="viewT" aria-label="Ganti tampilan pelanggan">${v==='grid'?'☰':'▦'}</button>`;
  const cs=semuaPelanggan.filter(c=>cfilter==='all'||(cfilter==='debt'?cR(c.id)>0:cR(c.id)===0))
  ;const S=db.settings.sort||{by:'recent',dir:'desc'},sg=S.dir==='asc'?1:-1,SL0=SL[S.by]||SL.recent;
  cs.sort((a,b)=>{let r;if(S.by==='name')r=a.name.localeCompare(b.name,'id',{sensitivity:'base'});else if(S.by==='debt')r=cR(a.id)-cR(b.id);
@@ -546,30 +586,45 @@ function tpEnd(){clearTimeout(tp.tm);const id=tp.id,a=tpAmt(),c=cust(id);tp.id=n
 function openSettings(){const s=db.settings;
  const tr=(t)=>`<div class="tr"><span class="mn"></span><input class="num t-max" inputmode="none" value="${t.max.toLocaleString('id-ID')}" placeholder="Batas atas"><input class="num t-fee" inputmode="none" value="${t.fee.toLocaleString('id-ID')}" placeholder="Admin"><button class="x" data-act="rmt" aria-label="Hapus rentang">✕</button></div>`;
  const qr=v=>`<div class="tr" style="grid-template-columns:1fr auto"><input class="num q-v" inputmode="none" value="${v.toLocaleString('id-ID')}"><button class="x" data-act="rmq" aria-label="Hapus">✕</button></div>`;
- const m=openM('Pengaturan',()=>`<label>Default admin pelanggan baru / belum pernah dipilih</label>${seg()}
-<label>Rentang admin (berdasarkan nominal pokok)</label><div id="tiers" style="margin-top:8px">${s.tiers.map(tr).join('')}</div>
-<button class="btn" data-act="addT">+ Tambah rentang</button>
-<label>Tombol nominal cepat</label><div id="qs">${s.quick.map(qr).join('')}</div><button class="btn" data-act="addQ">+ Tambah nominal</button>
-<label style="margin-top:20px">Ketuk ikon pelanggan = tambah hutang cepat</label>
-<div class="seg"><button data-act="tapon" data-v="1">Aktif</button><button data-act="tapon" data-v="0">Nonaktif</button></div>
-<label>Kelipatan nominal (Rp)</label><input id="f-tstep" class="num" inputmode="none" value="${s.tap.step.toLocaleString('id-ID')}">
-<label>Mulai di ketukan ke- (2–10)</label><input id="f-tmin" class="num" inputmode="none" value="${s.tap.min}">
-<label>Jeda antar ketukan (detik, 1–5)</label><input id="f-tsec" class="num" inputmode="none" value="${s.tap.sec}">
-<label style="margin-top:20px">Hutang yang diberikan mengurangi Kas</label><div class="seg"><button data-act="lend" data-v="1">Ya</button><button data-act="lend" data-v="0">Tidak</button></div>
-<small style="display:block;margin-top:8px">Isi modal awal lewat Keuangan &gt; Setor.</small>
-<label style="margin-top:20px">Getaran sentuh</label><div class="seg"><button data-act="hap" data-v="1">Aktif</button><button data-act="hap" data-v="0">Nonaktif</button></div>
-<small style="display:block;margin-top:8px">Getaran ringan saat menekan tombol, menyimpan, dan menghapus.</small>
-<button class="btn pri" style="margin-top:16px" data-act="saveSet">Simpan Pengaturan</button>
-<label style="margin-top:24px">Backup data</label><div class="acts"><button class="btn" data-act="exp">Ekspor</button><button class="btn" data-act="impb">Impor / Pulihkan</button></div>
-<label style="margin-top:24px">Pembaruan aplikasi</label><small>Build ${APP_V}${window.Android&&Android.checkUpdate?'':' · pembaruan otomatis hanya tersedia di aplikasi Android'}</small>
-${window.Android&&Android.checkUpdate?`<input id="f-upd" value="${esc(s.updateUrl||'')}" placeholder="https://…/" autocomplete="off" style="margin-top:8px"><div class="acts"><button class="btn" data-act="chkUpd">Cek Pembaruan</button></div><small id="upd-st"></small>`:''}`);
+ const m=openM('Pengaturan',()=>`
+ <section class="setsec"><div class="sethead"><div class="seticon">％</div><div><b>Admin</b><small>Default untuk pelanggan baru atau yang belum pernah memilih. Pilihan terakhir tiap pelanggan tetap diingat.</small></div></div>
+ ${segDebt()}
+ <div class="setlabel">Rentang admin berdasarkan pokok</div><div class="tierhead"><span>Batas atas</span><span>Admin</span><span></span></div>
+ <div id="tiers">${s.tiers.map(tr).join('')}</div><button class="addbtn" data-act="addT">+ Tambah rentang</button></section>
+
+ <section class="setsec"><div class="sethead"><div class="seticon">⚡</div><div><b>Nominal cepat</b><small>Tombol tambahan nominal di form hutang dan pembayaran.</small></div></div>
+ <div id="qs">${s.quick.map(qr).join('')}</div><button class="addbtn" data-act="addQ" style="margin-top:9px">+ Tambah nominal</button></section>
+
+ <section class="setsec"><div class="sethead"><div class="seticon">◉</div><div><b>Ketuk cepat</b><small>Ketuk ikon pelanggan berulang untuk menambah hutang tanpa membuka form.</small></div></div>
+ <div class="seg"><button data-act="tapon" data-v="1">Aktif</button><button data-act="tapon" data-v="0">Nonaktif</button></div>
+ <div class="tapgrid" style="margin-top:13px"><div class="wide"><label>Kelipatan nominal (Rp)</label><input id="f-tstep" class="num" inputmode="none" value="${s.tap.step.toLocaleString('id-ID')}"></div>
+ <div><label>Mulai ketukan ke-</label><input id="f-tmin" class="num" inputmode="none" value="${s.tap.min}"></div>
+ <div><label>Jeda (detik)</label><input id="f-tsec" class="num" inputmode="none" value="${s.tap.sec}"></div></div></section>
+
+ <section class="setsec"><div class="sethead"><div class="seticon">▦</div><div><b>Kas &amp; sentuhan</b><small>Atur cara hutang memengaruhi kas dan getaran aplikasi.</small></div></div>
+ <div class="setrow"><div class="setrowmain"><b>Hutang mengurangi Kas</b><small>Isi modal awal lewat Keuangan &gt; Setor.</small></div><div class="seg"><button data-act="lend" data-v="1">Ya</button><button data-act="lend" data-v="0">Tidak</button></div></div>
+ <div class="setrow"><div class="setrowmain"><b>Getaran sentuh</b><small>Getaran ringan saat menekan, menyimpan, dan menghapus.</small></div><div class="seg"><button data-act="hap" data-v="1">Aktif</button><button data-act="hap" data-v="0">Nonaktif</button></div></div></section>
+
+ <div class="setsave"><button class="btn pri savebig" data-act="saveSet">Simpan Pengaturan</button></div>
+
+ <section class="setsec" style="margin-top:12px"><div class="sethead"><div class="seticon">⤓</div><div><b>Backup data</b><small>Ekspor untuk cadangan, atau impor untuk memulihkan data.</small></div></div>
+ <div class="backupgrid"><button data-act="exp">Ekspor</button><button data-act="impb">Impor / Pulihkan</button></div></section>
+
+ <section class="setsec"><div class="sethead"><div class="seticon">↻</div><div><b>Pembaruan aplikasi</b><small>${window.Android&&Android.checkUpdate?'Cek versi terbaru dari alamat pembaruan.':'Pembaruan otomatis hanya tersedia di aplikasi Android.'}</small></div></div>
+ <span class="buildbadge">Build ${APP_V}</span>
+ ${window.Android&&Android.checkUpdate?`<input id="f-upd" value="${esc(s.updateUrl||'')}" placeholder="https://…/" autocomplete="off" style="margin-top:11px"><button class="btn" style="margin-top:9px" data-act="chkUpd">Cek Pembaruan</button><small id="upd-st" style="display:block;margin-top:8px"></small>`:''}</section>`);
  m.f={t:'set',adm:defAdm(),tapon:s.tap.on,lend:!!s.lendKas,hap:s.haptic!==false};m.tr=tr;m.qr=qr;upd(m);fixT(m)}
 function fixT(m){let p=0;m.el.querySelectorAll('#tiers .tr').forEach(r=>{r.querySelector('.mn').textContent=`Mulai ${rp(p+1)} sampai`;p=num(r.querySelector('.t-max'))})}
 /* ===== actions ===== */
 function pay(d,amt,note,ts,type,g,ga,gt){const p={id:uid(),amt,note:note||'',ts,type};if(g){p.g=g;p.ga=ga;p.gt=gt}d.pays.push(p)}
 function act(a,d,b){const t=topM();switch(a){
  case'close':closeM();break;
- case'tab':tab=d.t;render();break;
+ case'tab':tab=d.t;render();scrollTo({top:0});break;
+ case'mainMenu':openM('Menu',()=>`<div class="menulist"><button data-act="goPage" data-t="f"><span class="mi">▦</span><span><b>Keuangan</b><small>Kas, keuntungan, pengeluaran, statistik</small></span></button><button data-act="goPage" data-t="h"><span class="mi">↺</span><span><b>Riwayat</b><small>Semua hutang dan pembayaran</small></span></button><button data-act="menuSettings"><span class="mi">⚙️</span><span><b>Pengaturan</b><small>Admin, nominal cepat, backup, pembaruan</small></span></button></div>`);break;
+ case'goPage':closeM();tab=d.t;render();scrollTo({top:0});break;
+ case'menuSettings':closeM();setTimeout(openSettings,80);break;
+ case'toggleCustFilter':db.settings.showCustFilter=db.settings.showCustFilter!==true;save();render();break;
+ case'clearSearch':{const i=document.getElementById(d.target);if(i){i.value='';const x=i.parentElement.querySelector('.searchclear');if(x)x.hidden=true;render();const list=$(d.target==='q'?'#cl':'#hl');if(list){list.classList.remove('search-refresh');void list.offsetWidth;list.classList.add('search-refresh');setTimeout(()=>list.classList.remove('search-refresh'),220)}try{i.focus({preventScroll:true})}catch(e){i.focus()}}break}
  case'viewT':db.settings.view=db.settings.view==='grid'?'list':'grid';save();render();break;
  case'view':db.settings.view=d.v;save();render();break;
  case'settings':openSettings();break;
@@ -694,7 +749,7 @@ function act(a,d,b){const t=topM();switch(a){
 }}
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 document.addEventListener('click',e=>{if(Date.now()<lpUntil){e.preventDefault();return}const b=e.target.closest('[data-act]');if(b){buzz(b.dataset.act==='avTap'?'key':'tap');act(b.dataset.act,b.dataset,b)}});
-document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('button,.cc,.hr,.av');if(el&&!el.disabled)el.classList.add('press')});
+document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('button:not(.searchclear),.cc,.hr,.av');if(el&&!el.disabled)el.classList.add('press')});
 const unpress=()=>document.querySelectorAll('.press').forEach(el=>el.classList.remove('press'));
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,unpress));
 document.addEventListener('pointerout',e=>{const el=e.target.closest&&e.target.closest('.press');if(el&&!el.contains(e.relatedTarget))el.classList.remove('press')});
@@ -702,7 +757,7 @@ addEventListener('scroll',unpress,true);
 document.addEventListener('input',e=>{const el=e.target;
  if(el.id==='sa'||el.id==='sb'){fr[el.id==='sa'?'a':'b']=el.value;renderFinS();return}
  if(el.id==='f-cd'&&topM()&&topM().f){upd(topM());return}
- if(el.id==='q'||el.id==='hq'){render();return}
+ if(el.id==='q'||el.id==='hq'){const x=el.parentElement.querySelector('.searchclear');if(x)x.hidden=!el.value;document.body.classList.add('search-noanim');render();requestAnimationFrame(()=>document.body.classList.remove('search-noanim'));return}
  if(el.classList.contains('num')){const v=el.value.replace(/\D/g,'').slice(0,11);el.value=v?(+v).toLocaleString('id-ID'):'';if(el.classList.contains('t-max'))fixT(topM());if(topM()&&topM().f)upd(topM())}});
 (()=>{let tm,x0,y0;const stop=()=>clearTimeout(tm),cl=$('#cl');
  cl.addEventListener('pointerdown',e=>{const c=e.target.closest('.cc');if(!c||e.target.closest('button'))return;x0=e.clientX;y0=e.clientY;stop();
@@ -714,7 +769,7 @@ document.addEventListener('input',e=>{const el=e.target;
  document.addEventListener('touchstart',e=>{const t=e.touches&&e.touches[0];if(!t)return;ok=!stack.length&&e.touches.length===1&&!e.target.closest('input')&&t.clientX>24&&t.clientX<innerWidth-24;if(ok){x0=t.clientX;y0=t.clientY;t0=Date.now()}},{passive:true});
  document.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
   if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-t0>700)return;
-  const O=['c','f','h'],i=O.indexOf(tab)+(dx<0?1:-1);if(i<0||i>2)return;tab=O[i];render();const el=$('#p'+tab);el.classList.remove('sl','sr');void el.offsetWidth;el.classList.add(dx<0?'sl':'sr')},{passive:true})})();
+  return},{passive:true})})();
 $('#imp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>10*1024*1024)return toast('File backup terlalu besar (maksimal 10 MB)');const r=new FileReader();
  r.onload=()=>{let n;try{n=norm(JSON.parse(r.result))}catch(x){return toast('File backup tidak valid')}
   ask('Pulihkan backup?',`Backup berisi <b>${n.customers.length} pelanggan</b> dan <b>${n.debts.length} transaksi</b>. Data saat ini akan <b>diganti</b> seluruhnya.`,'Pulihkan',()=>{try{if(!dataRusak)localStorage.setItem(KEY+'_sebelum_impor',JSON.stringify(db))}catch(_){}db=n;dataRusak=false;rawRusak=null;refresh();buzz('success');toast('Backup dipulihkan')},1,1)};
